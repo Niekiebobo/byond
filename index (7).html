@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BYOND Roadmap</title>
+<meta name="description" content="Persoonlijke roadmap voor studenten van de BYOND valutatrading-cursus.">
+<meta name="theme-color" content="#0A1E3C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Archivo;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--ink:#0A1E3C;--engrave:#23549B;--paper:#EEF2F8;--white:#fff;--line:#C6D2E2;--soft:#4A5D7A;--gold:#F6BC45;--tint:#DDE6F3}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.word{font-stretch:125%;font-weight:800;letter-spacing:-.035em;line-height:.85}
+.btn{background:var(--ink);color:#fff;border-radius:6px;padding:11px 18px;font-weight:600;text-align:center;min-height:46px}
+.btn:hover{background:var(--engrave)}
+.btn.hot{background:var(--gold);color:var(--ink)}.btn.hot:hover{background:#FFD06B}
+.btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}.btn.ghost:hover{background:#7fa3d633}
+.link{text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px}
+.field{display:block;font-weight:600;font-size:15px}
+.field input{display:block;width:100%;min-width:0;margin-top:5px;font-weight:400}
+input,textarea,select{background:#fff;border:1.5px solid #8A9DB8;border-radius:6px;padding:10px 12px;font-size:16px}
+.soft{color:var(--soft)}
+
+/* beginscherm */
+#start{position:relative;min-height:100dvh;background:var(--ink);color:#fff;overflow:hidden;display:grid;grid-template-rows:1fr auto;padding:clamp(22px,5vw,64px)}
+#start canvas{position:absolute;inset:0;width:100%;height:100%}
+#start>div{position:relative}
+.hero{align-self:center;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:clamp(28px,5vw,80px);align-items:end}
+.hero .word{font-size:clamp(68px,12.4vw,215px);margin-left:-.05em}
+.hero p.lead{font-size:clamp(19px,1.9vw,26px);line-height:1.35;max-width:25em;margin-top:clamp(20px,3vw,38px)}
+.gate{display:grid;gap:13px;background:var(--ink);box-shadow:0 0 34px 26px var(--ink)}
+.gate h2{font-size:22px}
+.gate input{color:var(--ink);border-color:#fff}
+.gate .err{color:#FFC2B0;font-weight:600}.gate .err:empty{display:none}
+.risk{font-size:14px;color:#BCCBE0;max-width:68ch;padding-top:28px}
+
+.mark{display:block;color:var(--gold)}header .mark{width:34px;flex:none}header .mark+.word{margin-left:-8px}
+
+/* app */
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px 22px;padding:12px clamp(16px,3vw,40px);padding-top:max(12px,env(safe-area-inset-top))}
+header .word{font-size:25px}
+header button{min-height:44px;font-weight:600}
+header .who{color:#BCCBE0}
+.count{display:inline-block;background:var(--gold);color:var(--ink);border-radius:99px;min-width:23px;padding:0 7px;line-height:23px;text-align:center;font-size:14px;font-weight:700;margin-left:5px}
+header nav{display:flex;gap:4px;margin:0 auto 0 14px}
+header nav button{padding:0 13px;border-radius:6px;color:#BCCBE0;min-height:40px}
+header nav button:hover{color:#fff}header nav button[aria-current],header nav button[aria-current]:hover{color:var(--ink);background:var(--gold)}
+.demo{background:var(--tint);padding:8px clamp(16px,3vw,40px);font-size:15px}
+main{max-width:1240px;margin:auto;padding:clamp(22px,3.4vw,46px) clamp(16px,3vw,40px) 70px}
+h1{font-size:clamp(29px,3.6vw,46px);font-stretch:110%}
+.intro{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.intro p{max-width:56ch;margin-top:8px;font-size:17px}
+
+.road{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:start}
+.map{position:relative;width:100%;aspect-ratio:400/992}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track{fill:none;stroke:#A6B7CF;stroke-width:2;stroke-dasharray:3 5}
+.trail{fill:none;stroke:var(--engrave);stroke-width:3.2;transition:stroke-dasharray .6s}
+.bead{fill:var(--paper);stroke:#8A9DB8;stroke-width:1.6;transition:fill .3s}
+.bead.on{fill:var(--engrave);stroke:var(--engrave)}
+.node{position:absolute;left:19%;width:62%;height:9.4%;background:#fff;border-radius:8px;display:flex;align-items:center;gap:clamp(8px,2.6%,14px);padding:0 4%;border:1.5px solid var(--line);transition:border-color .2s}
+.node:hover{border-color:var(--engrave)}
+.node b{display:block;font-size:clamp(15.5px,1.45vw,19px);line-height:1.15;font-stretch:106%}
+.node small{font-size:14px;line-height:1.25;color:var(--soft);display:block;margin-top:2px}
+.node.locked{background:transparent}.node.locked b{color:var(--soft)}
+.node.now{background:var(--ink);border-color:var(--ink);color:#fff}.node.now small{color:#BCCBE0}
+.node[aria-current=true]{outline:2.5px solid var(--gold);outline-offset:3px}
+.seal{flex:none;width:clamp(44px,12vw,58px);aspect-ratio:1}
+.seal path{fill:none;stroke:currentColor;stroke-width:.7}
+.seal text{font:700 25px Archivo,Arial,sans-serif;text-anchor:middle;fill:currentColor}
+.locked .seal{color:#8A9DB8}.done .seal{color:var(--engrave)}.now .seal{color:var(--gold)}
+.seal.fresh path{stroke-dasharray:1;animation:engrave 1.7s ease-out}
+@keyframes engrave{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.tix{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+.node.gift{height:calc(9.4% + 31px);margin-top:-31px;padding-top:31px;background:#fff;border-color:var(--gold)}
+.node.gift.now{background:var(--ink)}
+.tag{position:absolute;inset:0 0 auto;height:31px;display:flex;align-items:center;gap:7px;padding:0 4%;background:#FFF0CC;color:var(--ink);border-radius:6px 6px 0 0;font-size:14.5px;font-weight:650;white-space:nowrap}
+.tag em{font-style:normal;font-weight:800;margin-left:auto}
+.got .tag{background:var(--gold)}
+.bonus{margin:0 0 38px}.bonus h2{font-size:20px;margin-bottom:12px}
+.bonus ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bonus button{width:100%;height:100%;display:grid;grid-template-columns:auto 1fr;gap:2px 13px;align-content:start;padding:17px 18px;border-radius:8px;background:#fff;border:1.5px solid var(--line)}
+.bonus button:hover{border-color:var(--gold)}
+.bonus .tix{width:28px;height:28px;grid-row:span 2;margin-top:1px;color:var(--engrave);stroke-width:1.4}
+.bonus b{font-size:19px;line-height:1.2;font-stretch:106%}.bonus small{font-size:14.5px;color:var(--soft)}
+.bonus .left{grid-column:1/-1;margin-top:11px;font-size:15px;font-weight:600}
+.bonus .next{background:var(--ink);border-color:var(--ink);color:#fff}.bonus .next small{color:#BCCBE0}.bonus .next .tix{color:var(--gold)}
+.bonus .next .left::before{content:"";display:block;height:6px;border-radius:3px;margin-bottom:9px;background:linear-gradient(var(--gold),var(--gold)) 0/var(--p) 100% no-repeat #2B426A}
+.bonus .won{background:var(--gold);border-color:var(--gold)}.bonus .won small,.bonus .won .tix{color:var(--ink)}
+
+/* viering */
+.fete{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:24px;background:var(--ink);color:#fff;overflow:auto}
+.fete[open]{display:grid;place-items:center;animation:veil .45s ease-out}
+.fete canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.fete .in{position:relative;display:grid;justify-items:center;text-align:center;gap:20px;max-width:560px}
+.fete .seal{width:132px;color:var(--gold)}
+.fete h2{font-size:clamp(27px,5.4vw,42px);font-stretch:112%}
+.fete p{font-size:18px;max-width:34ch;color:#D5DFEE}
+.slip{width:min(440px,100%);background:var(--gold);color:var(--ink);padding:24px 38px;font-size:clamp(23px,5vw,31px);font-weight:750;font-stretch:112%;line-height:1.15;border-radius:6px;-webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;animation:slip .8s .55s cubic-bezier(.2,.8,.2,1) backwards}
+.fete .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+@keyframes veil{from{opacity:0}}
+@keyframes slip{from{opacity:0;clip-path:inset(0 50%)}to{opacity:1;clip-path:inset(0 0)}}
+
+.panel{position:sticky;top:24px;background:#fff;border-radius:10px;padding:clamp(20px,2.8vw,38px)}
+.ptop{display:flex;gap:18px;align-items:center}
+.ptop .seal{width:84px;color:var(--engrave)}
+.ptop h2{font-size:clamp(24px,2.4vw,32px);font-stretch:108%}
+.state{margin-top:16px;font-size:16px}
+.panel h3{font-size:18px;margin:24px 0 6px}
+.check{display:flex;gap:13px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
+.check input{appearance:none;flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #7A8FAD;display:grid;place-items:center;cursor:inherit}
+.check input:checked{background:var(--engrave);border-color:var(--engrave)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.check time{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+.check.off{cursor:not-allowed;color:var(--soft)}
+.reward{background:var(--tint);border-radius:6px;padding:11px 15px;margin-top:18px}
+.reward.won{background:var(--gold)}
+.panel textarea{width:100%;min-height:120px;resize:vertical}
+.noteread{white-space:pre-wrap;overflow-wrap:anywhere}
+.nrow{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;color:var(--soft);margin:2px 0 14px}
+.sign{background:#FFF0CC;border-radius:6px;padding:15px;margin-top:18px;display:grid;gap:12px;justify-items:start}
+.subs{display:flex;gap:26px;border-bottom:1.5px solid var(--line);margin-bottom:26px}
+.subs button{padding:8px 0;min-height:44px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.subs [aria-current]{color:var(--ink);border-color:var(--gold)}
+
+/* agenda */
+.nextup{text-align:right;font-size:18px;line-height:1.4}.nextup b{font-size:23px;font-stretch:106%;display:block}
+.meter{margin-bottom:30px}.meter>div:first-child{height:34px;border-radius:6px;background:#D3DEED;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--engrave);min-width:4px}
+.mrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin-top:9px}.mrow b{font-size:19px}
+.calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;padding:0}
+.call{border-radius:8px;padding:17px;min-height:212px;display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--line)}
+.call .no{font-size:14.5px;color:var(--soft)}.call .day{font-size:21px;font-weight:700;font-stretch:106%;line-height:1.2;margin-top:2px}
+.call .ttl{overflow-wrap:anywhere}
+.call.past{background:#CFDDF3;border-color:#CFDDF3}.call.soon{background:var(--ink);border-color:var(--ink);color:#fff}.call.soon .no{color:var(--gold)}
+.call.open{background:none;border-style:dashed;border-color:#A6B7CF;color:var(--soft)}
+.call label{font-size:14.5px;font-weight:600;margin-top:auto;padding-top:12px}.call textarea{width:100%;min-height:82px;resize:vertical;margin-top:4px;padding:8px 10px}
+.call .read{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.call .sv{font-size:14px;min-height:21px;color:var(--soft)}
+.call>.link{align-self:start;margin-top:auto}
+.sec{font-size:22px;margin:38px 0 12px}
+.list{background:#fff;border-radius:10px;overflow:hidden}
+.li{display:grid;grid-template-columns:190px 1fr auto;gap:4px 18px;align-items:center;padding:11px 20px;min-height:60px;border-top:1px solid var(--line)}.li:first-child{border:0}
+.li .what{overflow-wrap:anywhere}.li .check{padding:0;border:0;min-height:44px}
+.more{margin-top:18px}.more summary{cursor:pointer;font-weight:600;padding:10px 0}
+.total{display:flex;align-items:center;gap:10px;font-weight:600}.total input{width:82px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field select,.field textarea{display:block;width:100%;margin-top:5px;font-weight:400}
+.seg{display:flex;gap:20px;border:0;padding:0}.seg label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}.seg input{width:20px;height:20px;accent-color:var(--engrave)}
+.todo{margin-top:12px}.todo h3{font-size:15px;margin:0}
+.tk{display:flex;gap:10px;align-items:center}.tk label{display:flex;gap:10px;align-items:center;flex:1;min-height:40px;font-size:15.5px;font-weight:400;line-height:1.3;margin:0;padding:0;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.tk input{flex:none;width:20px;height:20px;accent-color:var(--engrave);padding:0}.soon .tk input{accent-color:var(--gold)}
+.tk input:checked+span{text-decoration:line-through;opacity:.75}
+.tk button{width:34px;height:40px;text-align:center;font-size:20px;line-height:1}
+.todo form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:5px 0 10px}.todo form input{color:var(--ink);padding:8px 10px;min-width:0}.todo form .btn{padding:8px 13px;min-height:42px}
+.soon .todo form .btn{background:var(--gold);color:var(--ink)}
+/* links in de roadmap */
+a.btn{display:inline-grid;place-items:center;text-decoration:none}a.link{color:inherit;display:inline-flex;align-items:center}
+.under{padding:0 0 4px 39px;border-bottom:1px solid var(--line);margin-top:-1px}.check:has(+.under){border-bottom:0;padding-bottom:0}.under .link{font-size:15.5px}
+.docs{border:1.5px solid var(--line);border-radius:8px;padding:18px;margin-top:26px;display:grid;gap:12px;justify-items:start}.docs h3{margin:0}.docs p{white-space:pre-wrap;overflow-wrap:anywhere}.docs .row2{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+/* pakketten */
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px}
+.pack{background:#fff;border-radius:10px;border-top:5px solid var(--gold);padding:26px;display:flex;flex-direction:column;gap:10px}
+.pack h2{font-size:24px;overflow-wrap:anywhere}.pack .price{font-size:20px;font-weight:650}.pack p{white-space:pre-wrap;overflow-wrap:anywhere}.pack .btn,.pack>.link{margin-top:auto}
+
+.close{display:none;min-height:44px;font-weight:600}
+
+/* coach */
+.dist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:26px}
+.dist button{padding:12px 10px;border-radius:8px;border:1.5px solid transparent;font-size:14.5px;line-height:1.2;display:flex;flex-direction:column;gap:6px}
+.dist button:hover{border-color:var(--line)}
+.dist button[aria-pressed=true]{background:#fff;border-color:var(--engrave)}
+.dist strong{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.dist i{display:block;height:5px;background:var(--engrave);border-radius:3px;min-width:5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input{flex:1 1 220px}
+.rows{background:#fff;border-radius:10px;overflow:hidden}
+.row,.rhead{display:grid;grid-template-columns:1.4fr 1.2fr 1.5fr 1fr 110px;gap:18px;align-items:center;width:100%;padding:13px 20px}
+.rhead{font-size:14.5px;color:var(--soft);padding-block:12px}
+.row{border-top:1px solid var(--line);min-height:62px}.row:hover{background:#F5F8FC}
+.row b{overflow-wrap:anywhere}
+.bar{display:flex;align-items:center;gap:11px;font-variant-numeric:tabular-nums}
+.bar span{flex:1;height:7px;background:var(--tint);border-radius:4px;overflow:hidden}.bar span i{display:block;height:100%;background:var(--engrave)}
+.quiet{color:#A33D1E;font-weight:600}
+.empty{padding:34px 20px}
+
+/* berichten */
+.shade{position:fixed;inset:0;background:#0A1E3C88;z-index:8}
+.chat{position:fixed;z-index:9;inset:0 0 0 auto;width:min(440px,100%);background:#fff;display:grid;grid-template-rows:auto 1fr auto}
+.chat>div:first-child{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.chat h2{font-size:21px}
+.log{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:84%;padding:10px 14px;border-radius:10px 10px 10px 2px;background:var(--tint);align-self:start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{background:var(--ink);color:#fff;align-self:end;border-radius:10px 10px 2px 10px}
+.msg small{display:block;font-size:13.5px;opacity:.85}
+.chat form{padding:14px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.chat form textarea{min-height:48px;max-height:140px;resize:none}
+.about{grid-column:1/-1;display:flex;justify-content:space-between;font-size:15px;align-items:center}
+dialog{border:0;border-radius:10px;padding:28px;width:min(500px,calc(100% - 32px));color:inherit;margin:auto}
+dialog::backdrop{background:#0A1E3Caa}
+dialog form,dialog .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.code{font-size:26px;font-weight:700;letter-spacing:.04em;background:var(--tint);padding:13px;border-radius:6px;text-align:center;overflow-wrap:anywhere}
+.inv{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:5px 0}
+.toast{position:fixed;z-index:20;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:14px 20px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 0 0 2px #fff}
+@media(max-width:900px){
+ .bonus ol{grid-template-columns:1fr;gap:9px}.bonus button{padding:13px 15px}.bonus b{font-size:17px}.bonus .left{white-space:nowrap}.bonus button:not(.next){grid-template-columns:auto 1fr auto}.bonus button:not(.next) .left{grid-column:3;grid-row:1/3;align-self:center;margin:0}
+ .hero{grid-template-columns:minmax(0,1fr);align-items:start}.hero .word{font-size:19.5vw}.gate{max-width:420px;box-shadow:0 0 12px 8px var(--ink)}
+ header .who{display:none}header{gap:0 14px;flex-wrap:wrap}header [data-out]{margin-left:0}header .word{margin-right:auto}header nav{order:9;flex-basis:100%;margin:2px -4px 0}header nav button{flex:1;text-align:center;padding:0 6px}.calls{grid-template-columns:1fr 1fr}.nextup{text-align:left}.li{grid-template-columns:1fr auto;padding:11px 15px}.li .when{grid-column:1/-1}header button{white-space:nowrap;font-size:15px}header .mark{width:28px}header .word{font-size:19px}
+ .road{display:block}.map{max-width:520px;margin:auto}
+ .panel{display:none}.panel.open{display:block;position:fixed;inset:0;z-index:7;overflow:auto;border-radius:0;padding-bottom:50px}.close{display:block}
+ .dist{display:flex;overflow-x:auto;margin-inline:-16px;padding:3px 16px}.dist button{flex:0 0 112px}
+ .rhead{display:none}.row{grid-template-columns:1fr auto;gap:5px 14px}.row .bar{grid-column:1/-1;order:5}.row .act{order:3;font-size:15px}.row .stg{order:2;font-size:15px;grid-column:1}.row .unr{order:1}
+}
+@media(max-width:560px){.calls{grid-template-columns:1fr}.call{min-height:0}.call>.link{margin-top:8px}.call.open{padding-block:12px}}
+@media(max-width:359px){header .word{display:none}header .mark{margin-right:auto}.node small{display:none}.node.now small{display:block}.node .seal{width:38px}.tag{font-size:13px;gap:5px}.tag .tix{width:16px}.slip{padding-inline:26px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ───────── INHOUD VAN DE ROADMAP: pas hier teksten aan. Laat de id's staan, daar hangt de voortgang aan. ───────── */
+const STAGES=[
+ {id:"member",name:"Member",goal:"Kennismakingscall",groups:[
+   ["Om te beginnen",[["call","Kennismakingscall"],["tv","TradingView-instellingen video bekeken"],["lid","BYOND Member geworden"]]],
+   ["Tussenstops",[["trend","Trend"],["liq","Liquidity"],["sessies","Sessies"],["entry","Entry"],["mgmt","Management"],["bt","Backtesten"]]]]},
+ {id:"beginner",name:"Beginner",goal:"Strategie zelfstandig backtesten",groups:[
+   ["Mijlpaal",[["zelf","Strategie zelfstandig gebacktest"]]],
+   ["Tussenstops",[["stops","Buy/sell stops plaatsen"],["partials","Partials sluiten"],["be","Trade op break-even (BE) zetten"],["valid10","10 valid trades pakken"]]]]},
+ {id:"demo",name:"Demo Trader",goal:"Strategie demo traden",reward:"10% kortingsvoucher",groups:[
+   ["Mijlpaal",[["demo","Strategie op demo getraded"]]],
+   ["Tussenstops",[["p5","5% profit"],["v90","90% valid trades"],["ms2","2x MS entry"],["of2","2x OF entry"]]]]},
+ {id:"challenge",name:"Challenge Trader",goal:"Strategie op challenge traden",reward:"1 gratis call",groups:[
+   ["Mijlpaal",[["chal","Strategie op challenge getraded"]]],
+   ["Tussenstops",[["ph1","Phase 1: 10%"],["ph2","Phase 2: 5%"]]]]},
+ {id:"funded",name:"Funded Trader",goal:"Eerste payout",reward:"Funded Reward",groups:[
+   ["Mijlpaal",[["payout","Eerste payout ontvangen"]]],
+   ["Tussenstops",[["risk","Met 0,5% risk traden"],["pay15","1-5% payout"]]]]},
+ {id:"consistent",name:"Consistent Trader",goal:"Kapitaal opbouwen",groups:[
+   ["Mijlpaal",[["kap","Kapitaal opgebouwd"]]],
+   ["Tussenstops",[["herinv","Payouts herinvesteren"],["ftmo","Max allocation FTMO"]]]]},
+ {id:"capital",name:"Capital Manager",goal:"Sky is the limit",groups:[]}
+];
+STAGES.forEach(s=>s.items=s.groups.flatMap(g=>g[1].map(i=>s.id+"."+i[0])));
+const ALL=STAGES.flatMap(s=>s.items);
+
+const MARK=`<svg class="mark" viewBox="564 286 448 400" aria-hidden="true"><path fill="currentColor" d="M566 288H872C920 288 953 322 953 362C953 386 941 404 920 419L573 656V405H621V573L892 387C900 381 903 372 903 361C903 341 888 326 866 326H566ZM868 474H910C967 474 1010 520 1010 578C1010 638 965 684 902 684H573V677L621 643H894C934 643 962 614 962 577C962 540 934 511 896 511H817Z"/></svg>`;
+const TIX=`<svg class="tix" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M15 6v12" stroke-dasharray="2 2"/></svg>`;
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DAY=864e5, now=()=>Date.now();
+const date=t=>new Date(t).toLocaleDateString("nl-NL",{day:"numeric",month:"short"});
+const ago=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY+.5);return d<=0?"Vandaag":d==1?"Gisteren":d<14?d+" dagen geleden":date(t)};
+const stageDone=(s,i)=>STAGES[i].items.every(x=>s.done[x]);
+/* Een niveau telt pas als de coach het heeft goedgekeurd. */
+const level=s=>{let i=0;while(i<6&&s.ok[STAGES[i].id])i++;return i};
+const waiting=s=>{const i=level(s);return i<6&&stageDone(s,i)};
+const tm=t=>new Date(t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+const day=t=>new Date(t).toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short",...(new Date(t).getFullYear()!=new Date().getFullYear()?{year:"numeric"}:{})});
+const hrs=m=>(m/60).toLocaleString("nl-NL",{maximumFractionDigits:2})+" uur";
+const over=a=>a.kind=="call"?a.at+a.min*6e4<now():a.done;
+/* Alleen https-links naar de genoemde sites worden getoond. */
+const safe=(v,kind)=>{try{const u=new URL(v),h=u.hostname.replace(/^(www|m)\./,"");return u.protocol=="https:"&&!u.username&&(kind=="drive"?["drive.google.com","docs.google.com"]:["youtube.com","youtu.be"]).includes(h)?u.href:""}catch{return ""}};
+const callsOf=s=>s.appts.filter(a=>a.kind=="call").sort((a,b)=>a.at-b.at);
+const pct=s=>Math.round(ALL.filter(x=>s.done[x]).length/ALL.length*100);
+const toGo=(s,i)=>STAGES.slice(0,i).flatMap(g=>g.items).filter(k=>!s.done[k]).length;
+const steps=n=>`Nog ${n} ${n==1?"stap":"stappen"}`;
+const unread=(s,asCoach)=>s.msgs.filter(m=>!m.read&&m.coach!=asCoach).length;
+const active=s=>Math.max(s.joined,s.noteAt||0,...Object.values(s.done),...s.msgs.filter(m=>!m.coach).map(m=>m.at));
+
+/* ───────── OPSLAG: demo (in deze browser) of live (Supabase), met dezelfde functies ───────── */
+const cfg=window.BYOND_CONFIG||{}, LIVE=!!(cfg.url&&cfg.key);
+const demoApi=()=>{
+  let db; const KEY="byond-demo-4";
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(!db){
+    const ap=(id,kind,title,d,h,min,learned="",done=false)=>({id,kind,title,at:new Date().setHours(h,0,0,0)+d*DAY,min,done,tasks:learned?learned.split("|").map((body,i)=>({id:id*10+i,body:body.replace("*",""),done:body[0]=="*"})):[]});
+    let c=0;const mk=(id,name,n,quiet,msgs=[],notes={},wait=false,appts=[],total=0)=>({id,name,appts,total,ok:Object.fromEntries(STAGES.filter(g=>g.items.length&&(c=ALL.indexOf(g.items.at(-1))+1)<=n&&!(wait&&c==n)).map(g=>[g.id,{seen:true}])),joined:now()-(n*4+quiet+3)*DAY,noteAt:0,notes,
+      done:Object.fromEntries(ALL.slice(0,n).map((x,i)=>[x,now()-((n-1-i)*4+quiet)*DAY])),
+      msgs:msgs.map(([coach,body,d,read,stage])=>({coach,body,at:now()-d*DAY,read,stage}))});
+    db={invites:[],students:[
+      mk("d1","Sanne (voorbeeld)",11,0,[[false,"Wanneer telt een trade als valid?",1.2,true,"beginner"],[true,"Goede vraag. Stuur je laatste backtest mee, dan lopen we hem samen na.",.9,false]],{member:"Sessies nog een keer terugkijken.\nVraag voor de call: hoe kies ik mijn sessie?"},false,[ap(1,"call","Kennismakingscall",-6,19,60,"*TradingView instellen|Video over sessies kijken"),ap(2,"call","Backtest bespreken",6,19,60,"5 backtests klaarzetten|Vragen opschrijven"),ap(3,"call","",13,19,45),ap(4,"deadline","10 valid trades insturen",4,18,0),ap(5,"deadline","TradingView instellen",-5,18,0,"",true)],8),
+      mk("d2","Milan (voorbeeld)",16,1,[[false,"Ik zit op 4% profit in demo. Kan ik de challenge al voorbereiden?",.1,false,"demo"]]),
+      mk("d3","Yara (voorbeeld)",5,9),mk("d4","Tom (voorbeeld)",21,2),
+      mk("d5","Lina (voorbeeld)",2,0,[[false,"De video met instellingen opent niet bij mij.",.3,false,"member"]]),
+      mk("d6","Noah (voorbeeld)",12,12),mk("d7","Eva (voorbeeld)",25,3,[],{},true,[ap(6,"call","Eerste payout doornemen",2,20,30)],4)],
+      settings:{drive:"https://drive.google.com/drive/"},
+      packs:[{id:1,name:"Voorbeeldpakket",price:"Prijs volgt",body:"Hier komt wat er bij het pakket hoort.\nEen coach kan dit zelf aanpassen."}]};
+  }
+  const S=id=>db.students.find(s=>s.id==id);
+  return {
+    async session(){return null},
+    async demo(role){return role=="coach"?{id:"coach",name:"Coach",role}:{id:"d1",name:S("d1").name,role}},
+    async load(me){return structuredClone(me.role=="coach"?db.students:[S(me.id)])},
+    async setDone(id,item,on){if(on)S(id).done[item]=now();else delete S(id).done[item];save()},
+    async note(id,stage,body){S(id).notes[stage]=body;S(id).noteAt=now();save()},
+    async send(id,coach,body,stage){S(id).msgs.push({coach,body,stage,at:now(),read:false});save()},
+    async read(id,coach){S(id).msgs.forEach(m=>{if(m.coach!=coach)m.read=true});save()},
+    async invites(){return db.invites},
+    async invite(name){const i={name,code:"DEMO"+Math.random().toString(36).slice(2,10).toUpperCase()};db.invites.push(i);save();return i},
+    async revoke(code){db.invites=db.invites.filter(i=>i.code!=code);save()},
+    async approve(id,stage,on){if(on)S(id).ok[stage]={seen:false};else delete S(id).ok[stage];save()},
+    async seen(id){Object.values(S(id).ok).forEach(o=>o.seen=true);save()},
+    async total(id,n){S(id).total=n;save()},
+    async saveAppt(id,a){db.students.forEach(s=>s.appts=s.appts.filter(x=>x.id!=a.id));S(id).appts.push({...a,id:a.id||now()});save()},
+    async delAppt(aid){db.students.forEach(s=>s.appts=s.appts.filter(x=>x.id!=aid));save()},
+    async addTask(id,aid,body){S(id).appts.find(a=>a.id==aid).tasks.push({id:now(),body,done:false});save()},
+    async tickTask(id,aid,tid,on){S(id).appts.find(a=>a.id==aid).tasks.find(t=>t.id==tid).done=on;save()},
+    async delTask(id,aid,tid){const a=S(id).appts.find(a=>a.id==aid);a.tasks=a.tasks.filter(t=>t.id!=tid);save()},
+    async settings(){return structuredClone(db.settings)},
+    async saveSettings(o){Object.assign(db.settings,o);save()},
+    async deadline(id,aid,on){S(id).appts.find(a=>a.id==aid).done=on;save()},
+    async packs(){return structuredClone(db.packs)},
+    async savePack(p){const i=db.packs.findIndex(x=>x.id==p.id);i<0?db.packs.push({...p,id:now()}):db.packs[i]=p;save()},
+    async delPack(id){db.packs=db.packs.filter(x=>x.id!=id);save()},
+    async logout(){}
+  };
+};
+const liveApi=async()=>{
+  if(!window.supabase) await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=ok;s.onerror=()=>no(Error("netwerk"));document.head.append(s)});
+  const sb=window.supabase.createClient(cfg.url,cfg.key), ok=r=>{if(r.error)throw r.error;return r.data};
+  const fresh3=e=>{if(["PGRST205","42P01","PGRST202"].includes(e.code))e.byond="De database mist nog de laatste update. Voer het nieuwste bestand voor Supabase uit in de SQL Editor.";throw e};
+  const all=async(t,...keys)=>{let out=[];for(let a=0;;a+=1000){let q=sb.from(t).select("*");keys.forEach(k=>q=q.order(k));const d=ok(await q.range(a,a+999));out.push(...d);if(d.length<1000)return out}};
+  const profile=async u=>u&&ok(await sb.from("profiles").select("*").eq("id",u.id).single());
+  const T=t=>+new Date(t);
+  return {
+    async session(){return profile(ok(await sb.auth.getSession()).session?.user)},
+    async login(email,password){return profile(ok(await sb.auth.signInWithPassword({email,password})).user)},
+    async signup(email,password,code){const d=ok(await sb.auth.signUp({email,password,options:{data:{code}}}));return d.session?profile(d.user):null},
+    async load(){
+      const [p,g,n,m,o,l,a,k]=await Promise.all([all("profiles","id"),all("progress","student_id","item_id"),all("notes","student_id","stage_id"),all("messages","created_at","id"),all("approvals","student_id","stage_id"),all("plans","student_id"),all("appointments","starts_at","id"),all("tasks","id")]).catch(fresh3);
+      const by={};p.filter(x=>x.role=="student").forEach(x=>by[x.id]={id:x.id,name:x.name,joined:T(x.created_at),done:{},notes:{},noteAt:0,msgs:[],ok:{},total:0,appts:[]});
+      g.forEach(x=>{if(by[x.student_id])by[x.student_id].done[x.item_id]=T(x.done_at)});
+      n.forEach(x=>{const s=by[x.student_id];if(s){s.notes[x.stage_id]=x.body;s.noteAt=Math.max(s.noteAt,T(x.updated_at))}});
+      m.forEach(x=>by[x.student_id]?.msgs.push({coach:x.from_coach,body:x.body,stage:x.stage_id,at:T(x.created_at),read:!!x.read_at}));
+      o.forEach(x=>{if(by[x.student_id])by[x.student_id].ok[x.stage_id]={seen:!!x.seen_at}});
+      l.forEach(x=>{if(by[x.student_id])by[x.student_id].total=x.calls_total});
+      a.forEach(x=>by[x.student_id]?.appts.push({id:x.id,kind:x.kind,title:x.title,at:T(x.starts_at),min:x.minutes,done:x.done,tasks:k.filter(t=>t.appointment_id==x.id).map(t=>({id:t.id,body:t.body,done:t.done}))}));
+      return Object.values(by);
+    },
+    async setDone(id,item,on){ok(on?await sb.from("progress").upsert({student_id:id,item_id:item}):await sb.from("progress").delete().eq("student_id",id).eq("item_id",item))},
+    async note(id,stage,body){ok(await sb.from("notes").upsert({student_id:id,stage_id:stage,body,updated_at:new Date().toISOString()}))},
+    async send(id,coach,body,stage){ok(await sb.from("messages").insert({student_id:id,from_coach:coach,body,stage_id:stage||null}))},
+    async read(id){ok(await sb.rpc("mark_read",{sid:id}))},
+    async invites(){return ok(await sb.from("invites").select("*").is("used_at",null).eq("role","student").order("created_at"))},
+    async invite(name){return ok(await sb.from("invites").insert({name}).select().single())},
+    async revoke(code){ok(await sb.from("invites").delete().eq("code",code))},
+    async approve(id,stage,on){ok(on?await sb.from("approvals").upsert({student_id:id,stage_id:stage,seen_at:null}):await sb.from("approvals").delete().eq("student_id",id).eq("stage_id",stage))},
+    async seen(){ok(await sb.rpc("seen_approvals"))},
+    async total(id,n){ok(await sb.from("plans").upsert({student_id:id,calls_total:n}))},
+    async saveAppt(id,a){const row={student_id:id,kind:a.kind,title:a.title,starts_at:new Date(a.at).toISOString(),minutes:a.min};ok(a.id?await sb.from("appointments").update(row).eq("id",a.id):await sb.from("appointments").insert(row))},
+    async delAppt(aid){ok(await sb.from("appointments").delete().eq("id",aid))},
+    async addTask(id,aid,body){ok(await sb.from("tasks").insert({student_id:id,appointment_id:aid,body}))},
+    async tickTask(id,aid,tid,on){ok(await sb.from("tasks").update({done:on}).eq("id",tid))},
+    async delTask(id,aid,tid){ok(await sb.from("tasks").delete().eq("id",tid))},
+    async settings(){return Object.fromEntries((await all("settings","key").catch(fresh3)).map(x=>[x.key,x.value]))},
+    async saveSettings(o){ok(await sb.from("settings").upsert(Object.entries(o).map(([key,value])=>({key,value}))))},
+    async deadline(id,aid,on,asCoach){ok(asCoach?await sb.from("appointments").update({done:on}).eq("id",aid):await sb.rpc("student_appointment",{aid,is_done:on}))},
+    async packs(){return (await all("packages","id").catch(fresh3)).map(x=>({id:x.id,name:x.name,price:x.price,body:x.body}))},
+    async savePack({id,...p}){ok(id?await sb.from("packages").update(p).eq("id",id):await sb.from("packages").insert(p))},
+    async delPack(id){ok(await sb.from("packages").delete().eq("id",id))},
+    async logout(){await sb.auth.signOut()}
+  };
+};
+
+/* ───────── GRAVURE: elk niveau heeft een eigen zegel, zoals op een bankbiljet ───────── */
+const SEAL=STAGES.map((_,i)=>{
+  const k=7+i*2,n=k*44,loops=[];
+  for(const [a,b,f] of [[33,13,k],[33,13,-k]]){let d="";for(let j=0;j<=n;j++){const t=j/n*2*Math.PI;d+=(j?"L":"M")+(50+a*Math.cos(t)+b*Math.cos(f*t)).toFixed(1)+" "+(50+a*Math.sin(t)+b*Math.sin(f*t)).toFixed(1)}loops.push(d+"Z")}
+  return loops;
+});
+const seal=(i,fresh)=>`<svg class="seal${fresh?" fresh":""}" viewBox="0 0 100 100" aria-hidden="true">${SEAL[i].map(d=>`<path pathLength="1" d="${d}"/>`).join("")}<text x="50" y="59">${i+1}</text></svg>`;
+
+function engraveHero(cv){
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches,t0=performance.now();
+  const draw=p=>{
+    const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,2);cv.width=w*r;cv.height=h*r;
+    const c=cv.getContext("2d");c.scale(r,r);c.lineWidth=.8;
+    const N=46,end=w*p;
+    for(let k=0;k<N;k++){const u=k/(N-1);
+      c.strokeStyle=k%9==4?"rgba(246,188,69,.75)":"rgba(128,166,220,.33)";c.beginPath();
+      for(let x=-4;x<=end;x+=5){const q=x/w;
+        const mid=h*(.9-.78*Math.pow(q,1.7)), amp=h*(.05+.16*Math.sin(q*Math.PI*2.2+.5)**2);
+        const y=mid+amp*Math.sin(u*Math.PI*2+q*9)+amp*.35*Math.sin(u*Math.PI*4-q*15);
+        x<0?c.moveTo(x,y):c.lineTo(x,y)}
+      c.stroke()}
+  };
+  const step=t=>{if(!cv.isConnected)return;const p=still?1:Math.min(1,(t-t0)/1900);draw(1-(1-p)**3);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  new ResizeObserver(()=>{if(performance.now()-t0>1900)draw(1)}).observe(cv);
+}
+
+/* ───────── STATUS ───────── */
+let packs=[],conf={},view="home",tab="road";
+let api,me,students=[],cur=null,sel=0,filter=null,query="",sort="msg",ask=null,fresh=-1,timer,noteTimer,pendingNote=null,busy=0;
+const coach=()=>me.role=="coach", app=$("#app"), S=()=>students.find(s=>s.id==cur);
+let toastT;function toast(t){$("#live").innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>$("#live").innerHTML="",5500)}
+const failed=()=>toast("Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.");
+
+/* ───────── BEGINSCHERM ───────── */
+function start(mode="login"){
+  clearInterval(timer);me=null;students=[];cur=null;
+  const code=new URLSearchParams(location.search).get("code")||"";
+  app.innerHTML=`<section id="start"><canvas aria-hidden="true"></canvas><div class="hero"><div><h1 class="word">BYOND</h1>
+   <p class="lead">Jouw roadmap in valutatrading, van kennismakingscall tot Capital Manager.</p></div>
+   ${!LIVE?`<div class="gate"><h2>Bekijk de demo</h2><p>Met voorbeeldstudenten. Wat je aanpast, blijft in deze browser.</p><button class="btn hot" data-demo="student">Open als student</button><button class="btn ghost" data-demo="coach">Open als coach</button></div>`
+   :`<form class="gate"><h2>${mode=="login"?"Inloggen":"Account aanmaken"}</h2>
+    ${mode=="login"?"":`<label class="field">Uitnodigingscode<input name="code" required autocomplete="off" value="${esc(code)}"></label>`}
+    <label class="field">E-mailadres<input name="email" type="email" required autocomplete="email"></label>
+    <label class="field">Wachtwoord<input name="pw" type="password" required minlength="8" autocomplete="${mode=="login"?"current":"new"}-password"></label>
+    <p class="err" role="alert"></p><button class="btn hot">${mode=="login"?"Inloggen":"Account aanmaken"}</button>
+    <button type="button" class="link" data-mode>${mode=="login"?"Ik heb een uitnodigingscode":"Ik heb al een account"}</button></form>`}
+   </div><p class="risk" style="position:relative">Deze roadmap is educatief en geen financieel advies. Traden in valuta brengt risico's met zich mee, je kunt je inleg verliezen.</p></section>`;
+  engraveHero($("canvas"));
+  $$("[data-demo]").forEach(b=>b.onclick=async()=>enter(await api.demo(b.dataset.demo)));
+  const f=$("form.gate");if(!f)return;
+  $("[data-mode]").onclick=()=>start(mode=="login"?"signup":"login");
+  f.onsubmit=async e=>{e.preventDefault();const b=$(".btn",f),err=$(".err",f);b.disabled=true;err.textContent="";
+    try{const u=mode=="login"?await api.login(f.email.value.trim(),f.pw.value):await api.signup(f.email.value.trim(),f.pw.value,f.code.value.trim());
+      if(u){if(location.search)history.replaceState(null,"",location.pathname);return await enter(u)}
+      err.textContent="Open de link in je e-mail om je account te bevestigen. Daarna kun je inloggen."}
+    catch(x){err.textContent=x.byond?x.byond:/fetch|netwerk/i.test(x.message)?"Geen verbinding. Probeer het zo opnieuw.":mode=="login"?"Inloggen lukt niet. Controleer je e-mailadres en wachtwoord.":/database/i.test(x.message)?"Deze code klopt niet of is al gebruikt. Vraag je coach om een nieuwe.":/registered/i.test(x.message)?"Dit e-mailadres heeft al een account. Log in.":/password/i.test(x.message)?"Kies een sterker wachtwoord.":"Account aanmaken lukt nu niet. Probeer het later opnieuw."}
+    b.disabled=false};
+}
+async function enter(u){
+  me=u;await pull();view="home";tab="road";cur=null;
+  if(!coach()){cur=me.id;sel=level(S())}
+  render();news();clearInterval(timer);
+  if(LIVE)timer=setInterval(()=>{if(!document.hidden)sync()},15000);
+}
+async function sync(){
+  if(busy||pendingNote||!me)return;
+  try{const [d,p,o]=await Promise.all([api.load(me),api.packs(),api.settings()]);if(busy||pendingNote||!me||JSON.stringify([d,p,o])==JSON.stringify([students,packs,conf]))return;students=d;packs=p;conf=o;refresh();news()}catch{}
+}
+/* Laadt opnieuw na een wijziging in agenda of pakketten. */
+async function pull(){[students,packs,conf]=await Promise.all([api.load(me),api.packs(),api.settings()])}
+async function reload(){await pull();refresh()}
+/* Toont een student één keer dat de coach een niveau heeft goedgekeurd. */
+function news(){
+  if(coach()||$("#chatwrap")||$("dialog[open]"))return;
+  const s=S(),n=STAGES.map((g,i)=>s.ok[g.id]&&!s.ok[g.id].seen?i+1:0).filter(Boolean);if(!n.length)return;
+  Object.values(s.ok).forEach(o=>o.seen=true);api.seen(s.id).catch(()=>{});
+  const top=Math.max(...n),prize=n.filter(i=>STAGES[i].reward).at(-1);
+  if(screen()=="road"){sel=top;fresh=top;drawMap();drawPanel()}else sel=top;
+  prize?celebrate(prize):toast(`Je coach heeft BYOND ${STAGES[top-1].name} goedgekeurd. Je bent nu ${STAGES[top].name}.`);
+}
+const screen=()=>view=="packs"?"packs":!cur?(view=="agenda"?"allagenda":"students"):(coach()?tab:view)=="agenda"?"agenda":"road";
+/* Werkt de weergave bij zonder invoer die iemand aan het typen is te wissen. */
+function refresh(){
+  if(cur&&!S()){cur=null;return render()}
+  drawHead();const v=screen();
+  if(v=="students"){drawRows();drawDist()}
+  else if(v=="road"){drawMap();if(document.activeElement?.id!="note")drawPanel()}
+  else if(!/TEXTAREA|INPUT/.test(document.activeElement?.tagName)||$("dialog[open]"))({packs:drawPacks,agenda:drawAgenda,allagenda:drawAll})[v]();
+  if($(".chat")){drawLog();markRead()}
+}
+
+/* ───────── KADER ───────── */
+function render(){
+  app.innerHTML=`<header></header>${LIVE?"":`<p class="demo">Demo met voorbeeldgegevens.</p>`}<main></main>`;
+  drawHead();({students:overview,road,agenda:drawAgenda,allagenda:drawAll,packs:drawPacks})[screen()]();scrollTo(0,0);
+}
+function drawHead(){
+  const s=S(),n=s?unread(s,coach()):0;
+  $("header").innerHTML=`${MARK}<span class="word">BYOND</span><nav aria-label="Hoofdmenu">${[["home",coach()?"Studenten":"Roadmap"],["agenda","Agenda"],["packs","Pakketten"]].map(([v,l])=>`<button data-view="${v}" ${view==v?`aria-current="page"`:""}>${l}</button>`).join("")}</nav><span class="who">${esc(me.name)}</span>${s?`<button data-chat>Berichten${n?`<span class="count">${n}</span>`:""}</button>`:""}<button data-out>${LIVE?"Uitloggen":"Demo sluiten"}</button>`;
+  $("[data-out]").onclick=async()=>{await flushNote();await api.logout();start()};
+  $$("[data-view]").forEach(b=>b.onclick=()=>go(b.dataset.view));
+  const c=$("[data-chat]");if(c)c.onclick=()=>openChat();
+}
+
+async function go(v){await flushNote();view=v;if(coach())cur=null;render();news();$(`[data-view="${v}"]`).focus({preventScroll:true})}
+/* Kop boven één student, voor de coach met tabs tussen roadmap en agenda. */
+const detailHead=()=>coach()?`<button class="link" data-back>Terug naar alle studenten</button>`:"";
+const detailTabs=()=>coach()?`<div class="subs">${[["road","Roadmap"],["agenda","Agenda"]].map(([t,l])=>`<button data-tab="${t}" ${tab==t?`aria-current="true"`:""}>${l}</button>`).join("")}</div>`:"";
+function wireDetail(){
+  const b=$("[data-back]");if(b)b.onclick=()=>{cur=null;view="home";render()};
+  $$("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;render()});
+}
+
+/* ───────── ROADMAP ───────── */
+function road(){
+  const s=S();
+  $("main").innerHTML=`${detailHead()}<div class="intro"><div><h1>${coach()?esc(s.name):"Jouw roadmap"}</h1><p id="sub"></p></div></div>${detailTabs()}
+   <section class="bonus"><h2>${coach()?"Bonussen":"Jouw bonussen"}</h2><ol></ol></section>
+   <div class="road"><div class="map"></div><section class="panel" aria-label="Details van dit niveau"></section></div>`;
+  wireDetail();
+  drawMap();drawPanel();
+}
+const P=148,Y=i=>52+i*P;
+function drawMap(){
+  const s=S(),lv=level(s);let svg="";
+  $("#sub").textContent=`${coach()?"Werkt":"Je werkt"} nu aan niveau ${lv+1}, BYOND ${STAGES[lv].name}. ${ALL.filter(x=>s.done[x]).length} van ${ALL.length} stappen afgerond.`;
+  for(let i=0;i<6;i++){
+    const L=i%2==0,x=L?76:324,b=L?-12:412,y=Y(i),y2=Y(i+1),d=`M${x} ${y}C${b} ${y} ${b} ${y2} ${x} ${y2}`;
+    const it=STAGES[i].items,n=it.filter(k=>s.done[k]).length;
+    svg+=`<path class="track" d="${d}"/><path class="trail" pathLength="100" d="${d}" stroke-dasharray="${n?n/it.length*100:0} 200" ${n?"":'visibility="hidden"'}/>`;
+    it.forEach((k,j)=>{const t=.13+.74*(it.length>1?j/(it.length-1):.5),u=1-t,c=[u**3,3*u*u*t,3*u*t*t,t**3];
+      svg+=`<circle class="bead${s.done[k]?" on":""}" r="4.6" cx="${x*(c[0]+c[3])+b*(c[1]+c[2])}" cy="${y*(c[0]+c[1])+y2*(c[2]+c[3])}"/>`});
+  }
+  const foc=document.activeElement?.dataset?.node;
+  $(".map").innerHTML=`<svg viewBox="0 0 400 992" aria-hidden="true">${svg}</svg>`+STAGES.map((g,i)=>{
+    const st=i<lv?"done":i==lv?"now":"locked",n=g.items.filter(k=>s.done[k]).length;
+    return `<button class="node ${st}${g.reward?" gift":""}${g.reward&&i<=lv?" got":""}" data-node="${i}" aria-current="${i==sel}" style="top:${(Y(i)-46.6)/9.92}%">${g.reward?`<span class="tag">${TIX}${g.reward}${i<=lv?'<em role="img" aria-label="Behaald">✓</em>':""}</span>`:""}${seal(i,i==fresh)}<span><b>${g.name}</b><small>${st=="done"?"Goedgekeurd":st=="now"&&waiting(s)?"Wacht op goedkeuring":st=="now"&&g.items.length?`${n} van ${g.items.length} stappen`:g.goal}</small></span></button>`}).join("");
+  fresh=-1;drawBonus();
+  $$("[data-node]").forEach(b=>b.onclick=()=>pick(+b.dataset.node));
+  if(foc!=null)$(`[data-node="${foc}"]`)?.focus({preventScroll:true});
+}
+async function pick(i){await flushNote();sel=i;drawMap();drawPanel();const p=$(".panel");p.classList.add("open");p.scrollTop=0;if(innerWidth<=900)$(".close").focus()}
+function drawBonus(){
+  const s=S(),lv=level(s),next=STAGES.findIndex((g,i)=>g.reward&&i>lv),foc=document.activeElement?.dataset?.bonus;
+  $(".bonus ol").innerHTML=STAGES.map((g,i)=>{if(!g.reward)return "";
+    const n=toGo(s,i),all=STAGES.slice(0,i).flatMap(x=>x.items).length;
+    return `<li><button data-bonus="${i}" class="${i<=lv?"won":i==next?"next":""}" style="--p:${(all-n)/all*100}%">${TIX}<b>${g.reward}</b><small>bij ${g.name}</small><span class="left">${i<=lv?"Behaald":n?steps(n):"Wacht op goedkeuring"}</span></button></li>`}).join("");
+  $$("[data-bonus]").forEach(b=>b.onclick=()=>pick(+b.dataset.bonus));
+  if(foc!=null)$(`[data-bonus="${foc}"]`)?.focus({preventScroll:true});
+}
+function drawPanel(){
+  const s=S(),g=STAGES[sel],lv=level(s),locked=sel>lv,foc=document.activeElement?.dataset?.item;
+  const ready=sel==lv&&waiting(s),fixed=locked||(sel<lv&&!coach());
+  const state=locked?coach()?`Dit niveau opent als je BYOND ${STAGES[sel-1].name} goedkeurt.`:`Dit niveau opent als je coach BYOND ${STAGES[sel-1].name} heeft goedgekeurd.`:sel<lv?"Dit niveau is goedgekeurd.":g.items.length?"":coach()?"Alle niveaus zijn doorlopen.":"Je hebt de hele roadmap doorlopen. Sky is the limit.";
+  $(".panel").innerHTML=`<button class="close link">Terug naar de roadmap</button><div class="ptop">${seal(sel)}<div><h2>BYOND ${g.name}</h2><p class="soft">${g.goal}</p></div></div>
+   ${state?`<p class="state">${state}</p>`:""}
+   ${g.reward?`<p class="reward${locked?"":" won"}">${locked?"Bonus bij dit niveau":"Behaald"}: <b>${g.reward}</b></p>`:""}
+   ${STAGES[sel+1]?.reward&&sel>=lv?`<p class="reward">Rond dit niveau af en verdien: <b>${STAGES[sel+1].reward}</b></p>`:""}
+   ${g.groups.map(([t,it])=>`<h3>${t}</h3>`+it.map(([id,label])=>{const k=g.id+"."+id,on=s.done[k];return `<label class="check${fixed?" off":""}"><input type="checkbox" data-item="${k}" ${on?"checked":""} ${fixed?"disabled":""}><span>${label}</span>${on?`<time>${date(on)}</time>`:""}</label>${k=="member.tv"?videoLine():""}`}).join("")).join("")}
+   ${g.id=="member"?docsBlock():""}
+   ${coach()?sel==lv&&g.items.length?`<div class="sign"><p>${ready?`<b>Alles is afgevinkt.</b> Klopt het? Keur het niveau dan goed. Klopt er iets niet, haal dan het vinkje weg en stuur een bericht.`:`Je kunt dit niveau goedkeuren zodra alle stappen zijn afgevinkt.`}</p>${ready?`<button class="btn" data-approve>Keur ${g.name} goed</button>`:""}</div>`:sel==lv-1?`<button class="link" data-undo>Trek goedkeuring in</button>`:""
+    :ready?`<div class="sign"><p><b>Wacht op goedkeuring.</b> Je hebt alles afgevinkt. Je coach controleert dit niveau en opent daarna het volgende.</p></div>`:""}
+   <h3><label for="note">Aantekeningen</label></h3>
+   ${coach()?`<p id="note" class="noteread${s.notes[g.id]?"":" soft"}">${esc(s.notes[g.id]||"Nog geen aantekeningen bij dit niveau.")}</p><br>`:`<textarea id="note" maxlength="20000" placeholder="Wat wil je onthouden of terugkijken?">${esc(s.notes[g.id]||"")}</textarea><div class="nrow"><span>Je coach kan meelezen.</span><span id="saved"></span></div>`}
+   <button class="btn" data-ask>${coach()?"Stuur een bericht over dit niveau":"Stel een vraag over dit niveau"}</button>`;
+  $(".close").onclick=closePanel;$$("[data-conf]").forEach(b=>b.onclick=editLinks);
+  $("[data-ask]").onclick=()=>openChat(g.id);
+  const ab=$("[data-approve]"),ub=$("[data-undo]");if(ab)ab.onclick=()=>{ab.disabled=true;approve(sel,true)};if(ub)ub.onclick=()=>{ub.disabled=true;approve(sel,false)};
+  $$("[data-item]").forEach(c=>c.onchange=()=>tick(c.dataset.item,c.checked));
+  if(foc)$(`[data-item="${foc}"]`)?.focus({preventScroll:true});
+  const n=$("textarea#note");if(n){n.oninput=()=>{const body=n.value;later($("#saved"),()=>{s.notes[g.id]=body;s.noteAt=now()},()=>api.note(s.id,g.id,body))};n.onblur=flushNote}
+}
+const ext=(href,label,cls)=>`<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+function videoLine(){
+  const v=safe(conf.tv_video);
+  return v?`<div class="under">${ext(v,"Bekijk de instructievideo","link")}</div>`:coach()?`<div class="under"><button class="link" data-conf>Voeg een YouTube-video toe</button></div>`:"";
+}
+function docsBlock(){
+  const d=safe(conf.drive,"drive"),v=safe(conf.docs_video);
+  return `<section class="docs"><h3>Documenten</h3><p>${esc(conf.docs_text||"Download hier de templates en werk in je eigen kopie.")}</p>
+   <div class="row2">${d?ext(d,"Open de map in Google Drive","btn"):`<span class="soft">De map komt hier binnenkort te staan.</span>`}${v?ext(v,"Bekijk de instructievideo","link"):coach()?"":`<span class="soft">De instructievideo volgt.</span>`}</div>
+   ${coach()?`<button class="link" data-conf>Links en uitleg aanpassen</button>`:""}</section>`;
+}
+function editLinks(){
+  const d=modal(`<form><h2>Links en uitleg</h2><p class="soft">Geldt voor alle studenten. Laat een veld leeg als je het nog niet hebt.</p>
+   <label class="field">YouTube-video bij de stap TradingView<input name="tv_video" type="url" maxlength="500" value="${esc(conf.tv_video)}" placeholder="https://youtu.be/…"></label>
+   <label class="field">Google Drive-map met documenten<input name="drive" type="url" maxlength="500" value="${esc(conf.drive)}" placeholder="https://drive.google.com/…"></label>
+   <label class="field">YouTube-video over uploaden en bestandsnamen<input name="docs_video" type="url" maxlength="500" value="${esc(conf.docs_video)}" placeholder="https://youtu.be/…"></label>
+   <label class="field">Uitleg bij Documenten<textarea name="docs_text" rows="4" maxlength="1500" placeholder="Download hier de templates en werk in je eigen kopie.">${esc(conf.docs_text)}</textarea></label>
+   <p class="err quiet" role="alert"></p><button class="btn">Opslaan</button><button type="button" class="link" data-c>Sluiten</button></form>`),f=$("form",d);
+  f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(["tv_video","drive","docs_video","docs_text"].map(k=>[k,f[k].value.trim()]));
+    const bad=["tv_video","drive","docs_video"].find(k=>o[k]&&!safe(o[k],k));
+    if(bad){$(".err",d).textContent=bad=="drive"?"Gebruik bij de map een link van drive.google.com.":"Gebruik bij de video een link van YouTube.";f[bad].focus();return}
+    commit(d,()=>api.saveSettings(o),"Links opgeslagen.")};
+}
+function closePanel(){$(".panel")?.classList.remove("open");$(`[data-node="${sel}"]`)?.focus()}
+function later(el,apply,run){el.textContent="Opslaan…";pendingNote={el,apply,run};clearTimeout(noteTimer);noteTimer=setTimeout(flushNote,700)}
+async function flushNote(){
+  clearTimeout(noteTimer);const p=pendingNote;if(!p)return;pendingNote=null;busy++;p.apply();
+  try{await p.run();if(!pendingNote)p.el.textContent="Opgeslagen"}
+  catch{pendingNote??=p;p.el.textContent="Niet opgeslagen";failed()}busy--;
+}
+async function tick(k,on){
+  const s=S(),was=waiting(s),old=s.done[k];
+  if(on)s.done[k]=now();else delete s.done[k];
+  drawMap();drawPanel();busy++;
+  try{await api.setDone(s.id,k,on);if(!was&&waiting(s)&&!coach())toast(`BYOND ${STAGES[level(s)].name} is klaar voor controle door je coach.`)}
+  catch{if(old)s.done[k]=old;else delete s.done[k];if(S()==s&&screen()=="road"){drawMap();drawPanel()}failed()}busy--;
+}
+async function approve(i,on){
+  const s=S(),g=STAGES[i],r=STAGES[i+1].reward;busy++;
+  try{await api.approve(s.id,g.id,on);if(on){s.ok[g.id]={seen:false};fresh=i+1}else delete s.ok[g.id];
+    toast(on?`BYOND ${g.name} goedgekeurd.${r?` Bonus: ${r}.`:""}`:`Goedkeuring van BYOND ${g.name} ingetrokken.`)}
+  catch{failed()}busy--;if(S()==s&&screen()=="road"){drawMap();drawPanel()}
+}
+
+/* ───────── AGENDA ───────── */
+function drawAgenda(){
+  const s=S(),c=callsOf(s),past=c.filter(over),soon=c.filter(a=>!over(a)),total=Math.max(s.total,c.length),p=total?Math.round(past.length/total*100):0,sum=l=>l.reduce((n,a)=>n+a.min,0);
+  const dl=s.appts.filter(a=>a.kind=="deadline").sort((a,b)=>a.at-b.at);
+  const card=(a,i)=>{const o=over(a);return `<li class="call ${o?"past":a==soon[0]?"soon":""}"><span class="no">${a==soon[0]?"Eerstvolgende call":"Call "+(i+1)}</span><span class="day">${day(a.at)}</span><span>${tm(a.at)}, ${a.min} min</span>${a.title?`<span class="ttl">${esc(a.title)}</span>`:""}
+    ${a.tasks.length||coach()?`<div class="todo"><h3>To-do</h3>${a.tasks.map(t=>`<div class="tk"><label><input type="checkbox" data-task="${t.id}" data-ap="${a.id}" ${t.done?"checked":""}><span>${esc(t.body)}</span></label>${coach()?`<button data-deltask="${t.id}" data-ap="${a.id}" aria-label="Verwijder ${esc(t.body)}">×</button>`:""}</div>`).join("")}${coach()?`<form data-add="${a.id}"><input name="b" required maxlength="200" aria-label="Nieuwe taak" placeholder="Nieuwe taak" autocomplete="off"><button class="btn">Voeg toe</button></form>`:""}</div>`:""}
+    ${coach()?`<button class="link" data-edit="${a.id}">Wijzig</button>`:""}</li>`};
+  const line=a=>`<div class="li"><span class="when">${day(a.at)}, ${tm(a.at)}${!a.done&&a.at<now()?` <span class="quiet">verlopen</span>`:""}</span><label class="check what"><input type="checkbox" data-dl="${a.id}" ${a.done?"checked":""}><span>${esc(a.title||"Deadline")}</span></label>${coach()?`<button class="link" data-edit="${a.id}">Wijzig</button>`:""}</div>`;
+  const todo=dl.filter(a=>!a.done),done=dl.filter(a=>a.done).reverse();
+  $("main").innerHTML=`${detailHead()}<div class="intro"><div><h1>${coach()?esc(s.name):"Jouw agenda"}</h1></div><div class="nextup">${soon[0]?`Eerstvolgende call<b>${day(soon[0].at)}, ${tm(soon[0].at)}</b>`:"Geen call gepland"}</div></div>${detailTabs()}
+   <div class="meter"><div role="progressbar" aria-label="Voortgang calls" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><div class="mrow"><b>${p}% van je calls gedaan</b><b>Calls over: ${total-past.length}</b></div><div class="mrow soft"><span>${hrs(sum(past))} gehad, ${hrs(sum(soon))} gepland</span></div></div>
+   ${coach()?`<div class="intro"><button class="btn" data-plan>Afspraak inplannen</button><label class="total">Calls in pakket <input type="number" min="0" max="200" value="${s.total}" data-total></label></div>`:""}
+   ${total?`<ol class="calls">${c.map(card).join("")}${Array.from({length:total-c.length},(_,i)=>`<li class="call open"><span class="no">Call ${c.length+i+1}</span><span>Nog niet ingepland</span></li>`).join("")}</ol>`:`<p class="list empty">${coach()?"Nog geen calls. Vul het aantal calls in of plan de eerste afspraak in.":"Er staan nog geen calls in je agenda. Je coach plant ze voor je in."}</p>`}
+   <h2 class="sec">Deadlines</h2><div class="list">${todo.map(line).join("")||`<p class="empty">Geen openstaande deadlines.</p>`}</div>
+   ${done.length?`<details class="more"><summary>Afgeronde deadlines (${done.length})</summary><div class="list">${done.map(line).join("")}</div></details>`:""}`;
+  if(coach())$(".mrow b").textContent=`${p}% van de calls gedaan`;
+  wireDetail();
+  const todo2=async(run,focus)=>{busy++;try{await run();busy--;await pull()}catch{busy--;failed()}if(screen()=="agenda"&&S()){drawAgenda();$(focus)?.focus({preventScroll:true})}};
+  $$("[data-task]").forEach(x=>x.onchange=()=>todo2(()=>api.tickTask(s.id,x.dataset.ap,x.dataset.task,x.checked),`[data-task="${x.dataset.task}"]`));
+  $$("[data-deltask]").forEach(x=>x.onclick=()=>{x.disabled=true;todo2(()=>api.delTask(s.id,x.dataset.ap,x.dataset.deltask),`[data-add="${x.dataset.ap}"] input`)});
+  $$("[data-add]").forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.b.value.trim(),b=$("button",f);if(!v||b.disabled)return;b.disabled=true;todo2(()=>api.addTask(s.id,f.dataset.add,v),`[data-add="${f.dataset.add}"] input`)});
+  $$("[data-dl]").forEach(x=>x.onchange=async()=>{const a=s.appts.find(y=>y.id==x.dataset.dl);busy++;try{await api.deadline(s.id,a.id,x.checked,coach());a.done=x.checked}catch{failed()}busy--;if(screen()=="agenda")drawAgenda()});
+  $$("[data-edit]").forEach(b=>b.onclick=()=>plan(s.id,s.appts.find(a=>a.id==b.dataset.edit)));
+  if(coach()){$("[data-plan]").onclick=()=>plan(s.id);
+    $("[data-total]").onchange=async e=>{const n=Math.max(0,Math.min(200,Math.round(+e.target.value)||0));busy++;try{await api.total(s.id,n);s.total=n;toast("Aantal calls opgeslagen.")}catch{failed()}busy--;drawAgenda()}}
+}
+/* Agenda van alle studenten samen, voor de coach. */
+function drawAll(){
+  const l=students.flatMap(s=>s.appts.map(a=>({a,s}))).sort((x,y)=>x.a.at-y.a.at),next=l.filter(x=>!over(x.a)),old=l.filter(x=>over(x.a)).reverse().slice(0,60);
+  const wk=next.filter(x=>x.a.kind=="call"&&x.a.at<now()+7*DAY);
+  const line=({a,s})=>`<div class="li"><span class="when"><b>${day(a.at)}</b>, ${tm(a.at)}${a.kind=="deadline"&&!a.done&&a.at<now()?` <span class="quiet">verlopen</span>`:""}</span><span class="what"><button class="link" data-who="${esc(s.id)}">${esc(s.name)}</button><br>${a.kind=="call"?`Call, ${a.min} min`:"Deadline"}${a.title?`: ${esc(a.title)}`:""}</span><button class="link" data-edit="${a.id}">Wijzig</button></div>`;
+  $("main").innerHTML=`<div class="intro"><div><h1>Agenda</h1><p>Komende 7 dagen: ${wk.length} ${wk.length==1?"call":"calls"}, ${hrs(wk.reduce((n,x)=>n+x.a.min,0))}.</p></div>${students.length?`<button class="btn" data-plan>Afspraak inplannen</button>`:""}</div>
+   <h2 class="sec">Komende afspraken</h2><div class="list">${next.map(line).join("")||`<p class="empty">${students.length?"Nog niets gepland.":"Nodig eerst een student uit, daarna kun je afspraken inplannen."}</p>`}</div>
+   ${old.length?`<details class="more"><summary>Eerdere afspraken (${old.length})</summary><div class="list">${old.map(line).join("")}</div></details>`:""}`;
+  const pb=$("[data-plan]");if(pb)pb.onclick=()=>plan();
+  $$("[data-edit]").forEach(b=>b.onclick=()=>{const x=l.find(y=>y.a.id==b.dataset.edit);plan(x.s.id,x.a)});
+  $$("[data-who]").forEach(b=>b.onclick=()=>{cur=b.dataset.who;sel=level(S());view="home";tab="agenda";render()});
+}
+function modal(html){const d=document.createElement("dialog");d.innerHTML=html;document.body.append(d);d.onclose=()=>d.remove();$("[data-c]",d).onclick=()=>d.close();d.showModal();return d}
+/* Verwijderen vraagt om een tweede klik. */
+function twice(b,run){b.onclick=()=>{if(b.dataset.sure)return run();b.dataset.sure=1;b.textContent="Klik nogmaals om te verwijderen"}}
+async function commit(d,run,msg){const bs=$$("button",d);bs.forEach(b=>b.disabled=true);busy++;try{await run();busy--;d.close();await reload().catch(()=>{});toast(msg)}catch{busy--;bs.forEach(b=>b.disabled=false);$(".err",d).textContent="Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw."}}
+function plan(sid,a){
+  const t=new Date(a?a.at:now()+DAY);if(!a)t.setHours(19,0,0,0);
+  const two=n=>String(n).padStart(2,"0");
+  const d=modal(`<form><h2>${a?"Afspraak wijzigen":"Afspraak inplannen"}</h2>
+   ${sid?`<p>Voor ${esc(students.find(s=>s.id==sid).name)}</p>`:`<label class="field">Student<select name="s" required><option value="">Kies een student</option>${[...students].sort((x,y)=>x.name.localeCompare(y.name,"nl")).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>`}
+   <fieldset class="seg" aria-label="Soort afspraak"><label><input type="radio" name="k" value="call" ${a?.kind!="deadline"?"checked":""}>Call</label><label><input type="radio" name="k" value="deadline" ${a?.kind=="deadline"?"checked":""}>Deadline</label></fieldset>
+   <label class="field">Onderwerp<input name="t" maxlength="120" value="${esc(a?.title)}" autocomplete="off"></label>
+   <div class="two"><label class="field">Datum<input name="d" type="date" required value="${t.getFullYear()}-${two(t.getMonth()+1)}-${two(t.getDate())}"></label><label class="field">Tijd<input name="h" type="time" required value="${two(t.getHours())}:${two(t.getMinutes())}"></label></div>
+   <label class="field" data-dur>Duur in minuten<input name="m" type="number" min="5" max="600" required value="${a?.min||60}"></label>
+   <p class="err quiet" role="alert"></p><button class="btn">${a?"Wijziging opslaan":"Inplannen"}</button><div class="inv" style="border:0">${a?`<button type="button" class="link quiet" data-del>Verwijder</button>`:"<span></span>"}<button type="button" class="link" data-c>Sluiten</button></div></form>`);
+  const f=$("form",d),kind=()=>{const c=f.k.value=="call";$("[data-dur]",d).hidden=!c;f.m.disabled=!c;f.t.required=!c};kind();$$("[name=k]",d).forEach(x=>x.onchange=kind);
+  f.onsubmit=e=>{e.preventDefault();const call=f.k.value=="call",row={...(a||{tasks:[],done:false}),kind:f.k.value,title:f.t.value.trim(),at:+new Date(`${f.d.value}T${f.h.value}`),min:call?+f.m.value:0},to=sid||f.s.value;commit(d,()=>api.saveAppt(to,row),a?"Wijziging opgeslagen.":"Afspraak ingepland.")};
+  if(a)twice($("[data-del]",d),()=>commit(d,()=>api.delAppt(a.id),"Afspraak verwijderd."));
+}
+
+/* ───────── PAKKETTEN ───────── */
+function drawPacks(){
+  $("main").innerHTML=`<div class="intro"><div><h1>Pakketten</h1>${coach()?`<p>Wat je hier opslaat, is direct zichtbaar voor alle studenten.</p>`:""}</div>${coach()?`<button class="btn" data-new>Pakket toevoegen</button>`:""}</div>
+   ${packs.length?`<div class="packs">${packs.map(p=>`<article class="pack"><h2>${esc(p.name)}</h2>${p.price?`<span class="price">${esc(p.price)}</span>`:""}${p.body?`<p>${esc(p.body)}</p>`:""}${coach()?`<button class="link" data-pk="${p.id}">Wijzig</button>`:`<button class="btn" data-want="${p.id}">Vraag dit pakket aan</button>`}</article>`).join("")}</div>`
+   :`<p class="list empty">${coach()?"Nog geen pakketten. Voeg het eerste pakket toe, dan zien je studenten het hier.":"De pakketten komen hier binnenkort te staan."}</p>`}`;
+  const n=$("[data-new]");if(n)n.onclick=()=>editPack();
+  $$("[data-pk]").forEach(b=>b.onclick=()=>editPack(packs.find(p=>p.id==b.dataset.pk)));
+  $$("[data-want]").forEach(b=>b.onclick=()=>{openChat();const t=$(".chat textarea");t.value=`Ik heb interesse in het pakket ${packs.find(p=>p.id==b.dataset.want).name}. Kun je me meer vertellen?`;t.oninput()});
+}
+function editPack(p){
+  const d=modal(`<form><h2>${p?"Pakket wijzigen":"Pakket toevoegen"}</h2><label class="field">Naam<input name="n" required maxlength="80" value="${esc(p?.name)}" autocomplete="off"></label><label class="field">Prijs<input name="p" maxlength="60" value="${esc(p?.price)}" autocomplete="off"></label><label class="field">Wat zit erin?<textarea name="b" rows="6" maxlength="2000">${esc(p?.body)}</textarea></label>
+   <p class="err quiet" role="alert"></p><button class="btn">${p?"Wijziging opslaan":"Pakket toevoegen"}</button><div class="inv" style="border:0">${p?`<button type="button" class="link quiet" data-del>Verwijder</button>`:"<span></span>"}<button type="button" class="link" data-c>Sluiten</button></div></form>`);
+  const f=$("form",d);f.onsubmit=e=>{e.preventDefault();commit(d,()=>api.savePack({...(p?{id:p.id}:{}),name:f.n.value.trim(),price:f.p.value.trim(),body:f.b.value.trim()}),p?"Wijziging opgeslagen.":"Pakket toegevoegd.")};
+  if(p)twice($("[data-del]",d),()=>commit(d,()=>api.delPack(p.id),"Pakket verwijderd."));
+}
+
+/* ───────── VIERING BIJ EEN BONUS ───────── */
+function celebrate(i){
+  if($(".fete"))return;
+  const g=STAGES[i],d=document.createElement("dialog");d.className="fete";d.setAttribute("aria-labelledby","fete-t");
+  d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${seal(i,true)}<h2 id="fete-t">BYOND ${g.name} bereikt</h2><div class="slip">${g.reward}</div><p>Je coach heeft je niveau goedgekeurd. Deze bonus heb je verdiend.</p><div class="acts"><button class="btn hot" data-claim>Vraag je bonus aan</button><button class="btn ghost" data-on>Naar het volgende niveau</button></div></div>`;
+  document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+  $("[data-on]",d).onclick=()=>{d.close();if(screen()!="road"){view="home";render()}pick(i)};
+  $("[data-claim]",d).onclick=()=>{d.close();openChat(g.id);const t=$(".chat textarea");t.value=`Ik heb BYOND ${g.name} bereikt. Hoe ontvang ik mijn bonus (${g.reward})?`;t.oninput()};
+  goldleaf($("canvas",d));
+}
+/* Dunne goudsnippers die één keer rustig naar beneden dwarrelen. */
+function goldleaf(cv){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const r=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight,c=cv.getContext("2d"),R=Math.random;cv.width=w*r;cv.height=h*r;
+  const L=Array.from({length:Math.min(130,50+w/12)},()=>({x:R()*w,y:-20-R()*h*.75,v:h*(.17+R()*.13),s:8+R()*26,f:.6+R()*1.1,p:R()*7,a:R()*7,q:(R()-.5)*1.6,w:2+R()*3,l:8+R()*11,k:["#F6BC45","#FFE3A3","#C9912B","#F6BC45","#FFFFFF"][R()*5|0]}));
+  let t0;const step=t=>{if(!cv.isConnected)return;t0??=t;const e=(t-t0)/1000;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);let live=false;
+    for(const o of L){const y=o.y+o.v*e;if(y>h+20)continue;live=true;if(y<-20)continue;
+      const turn=Math.cos(o.p+e*o.f*3.2);c.save();c.globalAlpha=(.45+.55*Math.abs(turn))*Math.min(1,(h-y)/(h*.3)+.1);c.translate(o.x+Math.sin(o.p+e*o.f)*o.s,y);c.rotate(o.a+e*o.q);c.scale(1,Math.max(.12,Math.abs(turn)));c.fillStyle=o.k;c.fillRect(-o.w/2,-o.l/2,o.w,o.l);c.restore()}
+    if(live)requestAnimationFrame(step);else c.clearRect(0,0,w,h)};
+  setTimeout(()=>requestAnimationFrame(step),450);
+}
+
+/* ───────── BERICHTEN ───────── */
+function openChat(stage=null){
+  ask=stage;closeChat();const s=S(),back=document.activeElement;
+  const d=document.createElement("div");d.id="chatwrap";
+  d.innerHTML=`<div class="shade"></div><section class="chat" role="dialog" aria-modal="true" aria-label="Berichten"><div><h2>${coach()?esc(s.name):"Je coach"}</h2><button class="link" data-x>Sluiten</button></div><div class="log" tabindex="0"></div><form><div class="about" ${stage?"":"hidden"}><span>Over BYOND ${stage?STAGES.find(g=>g.id==stage).name:""}</span><button type="button" class="link" data-noask>Weghalen</button></div><textarea aria-label="Bericht" maxlength="4000" required rows="1" placeholder="Schrijf een bericht"></textarea><button class="btn">Verstuur</button></form></section>`;
+  document.body.append(d);d.back=back;drawLog();markRead();
+  const ta=$("textarea",d),f=$("form",d);ta.focus();
+  ta.oninput=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+3+"px"};
+  ta.onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches&&!e.isComposing){e.preventDefault();f.requestSubmit()}};
+  $("[data-x]",d).onclick=$(".shade",d).onclick=closeChat;
+  $("[data-noask]",d).onclick=()=>{ask=null;$(".about",d).hidden=true};
+  d.onkeydown=e=>{if(e.key!="Tab")return;const a=$$("button,textarea,.log",d).filter(x=>x.offsetParent),i=a.indexOf(document.activeElement);if(e.shiftKey&&i==0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i==a.length-1){e.preventDefault();a[0].focus()}};
+  f.onsubmit=async e=>{e.preventDefault();const body=ta.value.trim(),b=$(".btn",f);if(!body||b.disabled)return;b.disabled=true;busy++;
+    try{await api.send(s.id,coach(),body,ask);s.msgs.push({coach:coach(),body,stage:ask,at:now(),read:false});ask=null;$(".about",d).hidden=true;ta.value="";ta.style.height="";drawLog()}
+    catch{toast("Versturen is niet gelukt. Je bericht staat er nog, probeer het opnieuw.")}busy--;b.disabled=false;ta.focus()};
+}
+function closeChat(){const d=$("#chatwrap");if(d){d.remove();if(d.back?.isConnected)d.back.focus()}}
+function drawLog(){
+  const l=$(".log"),s=S(),end=l.scrollHeight-l.scrollTop-l.clientHeight<60||!l.childElementCount;
+  l.innerHTML=s.msgs.map(m=>`<div class="msg${m.coach==coach()?" me":""}">${m.stage?`<small>Over BYOND ${esc(STAGES.find(g=>g.id==m.stage)?.name)}</small>`:""}${esc(m.body)}<small>${date(m.at)}, ${new Date(m.at).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")||`<p class="soft">${coach()?"Nog geen berichten met deze student.":"Nog geen berichten. Stel hier je eerste vraag aan je coach."}</p>`;
+  if(end||s.msgs.at(-1)?.coach==coach())l.scrollTop=l.scrollHeight;
+}
+async function markRead(){const s=S();if(!unread(s,coach()))return;busy++;try{await api.read(s.id,coach());s.msgs.forEach(m=>{if(m.coach!=coach())m.read=true});drawHead()}catch{}busy--}
+addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("dialog[open]")){if($("#chatwrap"))closeChat();else if($(".panel.open"))closePanel()}});
+addEventListener("pagehide",flushNote);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushNote();else if(LIVE)sync()});
+
+/* ───────── COACH ───────── */
+function overview(){
+  $("main").innerHTML=`<div class="intro"><div><h1>Studenten</h1><p id="sum"></p></div><button class="btn" data-inv>Student uitnodigen</button></div><div class="dist" role="group" aria-label="Filter op niveau"></div>
+   <div class="tools"><input type="search" aria-label="Zoek student" placeholder="Zoek op naam" value="${esc(query)}"><select aria-label="Sorteren"><option value="msg">Wacht op jou eerst</option><option value="quiet">Langst niet actief eerst</option><option value="far">Verste voortgang eerst</option><option value="name">Naam</option></select></div><div class="rows"></div>`;
+  $("[data-inv]").onclick=invite;
+  $(".tools input").oninput=e=>{query=e.target.value;drawRows()};
+  const s=$(".tools select");s.value=sort;s.onchange=()=>{sort=s.value;drawRows()};
+  drawDist();drawRows();
+}
+function drawDist(){
+  const c=STAGES.map((_,i)=>students.filter(s=>level(s)==i).length),mx=Math.max(1,...c);
+  $(".dist").innerHTML=STAGES.map((g,i)=>`<button data-f="${i}" aria-pressed="${filter===i}"><strong>${c[i]}</strong><i style="width:${c[i]/mx*100}%;${c[i]?"":"background:var(--line)"}"></i>${g.name}</button>`).join("");
+  $$("[data-f]").forEach(b=>b.onclick=()=>{filter=filter===+b.dataset.f?null:+b.dataset.f;drawDist();drawRows();});
+  const w=students.filter(s=>unread(s,true)).length,q=students.filter(s=>now()-active(s)>7*DAY).length;
+  $("#sum").textContent=students.length?`${students.length} ${students.length==1?"student":"studenten"}. ${students.filter(waiting).length} klaar om goed te keuren, ${w} met een nieuw bericht, ${q} langer dan een week niet actief.`:"";
+}
+function drawRows(){
+  const l=students.filter(s=>(filter===null||level(s)==filter)&&s.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const nm=(a,b)=>a.name.localeCompare(b.name,"nl");
+  l.sort({msg:(a,b)=>waiting(b)-waiting(a)||unread(b,true)-unread(a,true)||active(b)-active(a),quiet:(a,b)=>active(a)-active(b),far:(a,b)=>pct(b)-pct(a)||nm(a,b),name:nm}[sort]);
+  $(".rows").innerHTML=l.length?`<div class="rhead" aria-hidden="true"><span>Student</span><span>Niveau</span><span>Voortgang</span><span>Laatst actief</span><span>Berichten</span></div>`+l.map(s=>{const a=active(s),n=unread(s,true);return `<button class="row" data-s="${esc(s.id)}"><b>${esc(s.name)}</b><span class="stg">${STAGES[level(s)].name}${waiting(s)?`<br><span class="count" style="margin:0">Goedkeuren</span>`:""}</span><span class="bar"><span><i style="width:${pct(s)}%"></i></span>${pct(s)}%</span><span class="act${now()-a>7*DAY?" quiet":""}">${ago(a)}</span><span class="unr">${n?`<span class="count" style="margin:0">${n} nieuw</span>`:""}</span></button>`}).join("")
+   :`<p class="empty">${students.length?"Geen studenten gevonden. Pas je zoekopdracht of het niveau aan.":"Nog geen studenten. Nodig je eerste student uit, dan verschijnt die hier na het aanmaken van een account."}</p>`;
+  $$("[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;sel=level(S());tab="road";render()});
+}
+async function invite(){
+  const d=document.createElement("dialog");document.body.append(d);d.onclose=()=>d.remove();
+  const form=async()=>{
+    d.innerHTML=`<form><h2>Student uitnodigen</h2><label class="field">Naam van de student<input name="n" required maxlength="80" autocomplete="off"></label><button class="btn">Maak uitnodiging</button></form><div class="open" style="margin-top:20px"></div><button class="link" data-c>Sluiten</button>`;
+    $("[data-c]",d).onclick=()=>d.close();
+    $("form",d).onsubmit=async e=>{e.preventDefault();const b=$(".btn",d);b.disabled=true;try{show(await api.invite(e.target.n.value.trim()))}catch{failed();b.disabled=false}};
+    try{const l=await api.invites(),o=$(".open",d);if(!o||!l.length)return;
+      o.innerHTML=`<h3>Nog niet gebruikt</h3>`+l.map(i=>`<div class="inv"><span>${esc(i.name)}</span><span><button class="link" data-show="${esc(i.code)}">Bekijk</button>&emsp;<button class="link" data-rev="${esc(i.code)}">Trek in</button></span></div>`).join("");
+      $$("[data-show]",o).forEach(b=>b.onclick=()=>show(l.find(i=>i.code==b.dataset.show)));
+      $$("[data-rev]",o).forEach(b=>b.onclick=async()=>{try{await api.revoke(b.dataset.rev);form()}catch{failed()}})}catch{}
+  };
+  const show=i=>{
+    const url=location.origin+location.pathname+"?code="+encodeURIComponent(i.code),txt=`Welkom bij BYOND, ${i.name}. Maak je account aan en open je persoonlijke roadmap: ${url}\nJe uitnodigingscode is ${i.code}`;
+    d.innerHTML=`<div class="stack"><h2>Uitnodiging voor ${esc(i.name)}</h2><p class="code">${esc(i.code)}</p><p>${LIVE?"Stuur deze code naar de student. Hij werkt één keer.":"In de demo werkt deze code niet echt. Live maakt de student hiermee een account aan."}</p><button class="btn" data-cp>Kopieer uitnodiging</button><button class="link" data-c>Sluiten</button></div>`;
+    $("[data-c]",d).onclick=()=>d.close();
+    $("[data-cp]",d).onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Uitnodiging gekopieerd.");d.close()}catch{$(".code",d).textContent=txt;$(".code",d).style.cssText="font-size:15px;text-align:left;user-select:all"}};
+  };
+  d.showModal();form();
+}
+
+(async()=>{
+  if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+  try{api=LIVE?await liveApi():demoApi();const u=await api.session();u?await enter(u):start(new URLSearchParams(location.search).get("code")?"signup":"login")}
+  catch(x){app.innerHTML=`<main><h1>BYOND kan niet laden</h1><p>${x.byond||"Controleer je internetverbinding en laad de pagina opnieuw."}</p><br><button class="btn" onclick="location.reload()">Opnieuw laden</button></main>`}
+})();
+</script>
+</body>
+</html>
