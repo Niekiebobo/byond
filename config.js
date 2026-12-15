@@ -1,0 +1,4 @@
+// Vul deze twee waarden in om de app live te zetten (Supabase > Project Settings > API).
+// Leeg = demo met voorbeeldstudenten. De "anon/publishable" key mag openbaar zijn.
+// Zet hier NOOIT de "service_role" of "secret" key neer.
+window.BYOND_CONFIG = { url: "", key: "" };
