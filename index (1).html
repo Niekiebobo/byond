@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BYOND Roadmap</title>
+<meta name="description" content="Persoonlijke roadmap voor studenten van de BYOND valutatrading-cursus.">
+<meta name="theme-color" content="#0A1E3C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Archivo;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--ink:#0A1E3C;--engrave:#23549B;--paper:#EEF2F8;--white:#fff;--line:#C6D2E2;--soft:#4A5D7A;--gold:#F6BC45;--tint:#DDE6F3}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.word{font-stretch:125%;font-weight:800;letter-spacing:-.035em;line-height:.85}
+.btn{background:var(--ink);color:#fff;border-radius:6px;padding:11px 18px;font-weight:600;text-align:center;min-height:46px}
+.btn:hover{background:var(--engrave)}
+.btn.hot{background:var(--gold);color:var(--ink)}.btn.hot:hover{background:#FFD06B}
+.btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}.btn.ghost:hover{background:#7fa3d633}
+.link{text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px}
+.field{display:block;font-weight:600;font-size:15px}
+.field input{display:block;width:100%;margin-top:5px;font-weight:400}
+input,textarea,select{background:#fff;border:1.5px solid #8A9DB8;border-radius:6px;padding:10px 12px;font-size:16px}
+.soft{color:var(--soft)}
+
+/* beginscherm */
+#start{position:relative;min-height:100dvh;background:var(--ink);color:#fff;overflow:hidden;display:grid;grid-template-rows:1fr auto;padding:clamp(22px,5vw,64px)}
+#start canvas{position:absolute;inset:0;width:100%;height:100%}
+#start>div{position:relative}
+.hero{align-self:center;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:clamp(28px,5vw,80px);align-items:end}
+.hero .word{font-size:clamp(68px,12.4vw,215px);margin-left:-.05em}
+.hero p.lead{font-size:clamp(19px,1.9vw,26px);line-height:1.35;max-width:25em;margin-top:clamp(20px,3vw,38px)}
+.gate{display:grid;gap:13px;background:var(--ink);box-shadow:0 0 34px 26px var(--ink)}
+.gate h2{font-size:22px}
+.gate input{color:var(--ink);border-color:#fff}
+.gate .err{color:#FFC2B0;font-weight:600}.gate .err:empty{display:none}
+.risk{font-size:14px;color:#BCCBE0;max-width:68ch;padding-top:28px}
+
+.mark{display:block;color:var(--gold)}.hero .mark{width:clamp(84px,10vw,150px);margin-bottom:clamp(22px,3vw,40px)}header .mark{width:34px;flex:none}header .mark+.word{margin-left:-8px}
+
+/* app */
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px 22px;padding:12px clamp(16px,3vw,40px);padding-top:max(12px,env(safe-area-inset-top))}
+header .word{font-size:25px;margin-right:auto}
+header button{min-height:44px;font-weight:600}
+header .who{color:#BCCBE0}
+.count{display:inline-block;background:var(--gold);color:var(--ink);border-radius:99px;min-width:23px;padding:0 7px;line-height:23px;text-align:center;font-size:14px;font-weight:700;margin-left:5px}
+.demo{background:var(--tint);padding:8px clamp(16px,3vw,40px);font-size:15px}
+main{max-width:1240px;margin:auto;padding:clamp(22px,3.4vw,46px) clamp(16px,3vw,40px) 70px}
+h1{font-size:clamp(29px,3.6vw,46px);font-stretch:110%}
+.intro{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.intro p{max-width:56ch;margin-top:8px;font-size:17px}
+
+.road{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:start}
+.map{position:relative;width:100%;aspect-ratio:400/992}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track{fill:none;stroke:#A6B7CF;stroke-width:2;stroke-dasharray:3 5}
+.trail{fill:none;stroke:var(--engrave);stroke-width:3.2;transition:stroke-dasharray .6s}
+.bead{fill:var(--paper);stroke:#8A9DB8;stroke-width:1.6;transition:fill .3s}
+.bead.on{fill:var(--engrave);stroke:var(--engrave)}
+.node{position:absolute;left:19%;width:62%;height:9.4%;background:#fff;border-radius:8px;display:flex;align-items:center;gap:clamp(8px,2.6%,14px);padding:0 4%;border:1.5px solid var(--line);transition:border-color .2s}
+.node:hover{border-color:var(--engrave)}
+.node b{display:block;font-size:clamp(15.5px,1.45vw,19px);line-height:1.15;font-stretch:106%}
+.node small{font-size:14px;line-height:1.25;color:var(--soft);display:block;margin-top:2px}
+.node.locked{background:transparent}.node.locked b{color:var(--soft)}
+.node.now{background:var(--ink);border-color:var(--ink);color:#fff}.node.now small{color:#BCCBE0}
+.node[aria-current=true]{outline:2.5px solid var(--gold);outline-offset:3px}
+.seal{flex:none;width:clamp(44px,12vw,58px);aspect-ratio:1}
+.seal path{fill:none;stroke:currentColor;stroke-width:.7}
+.seal text{font:700 25px Archivo,Arial,sans-serif;text-anchor:middle;fill:currentColor}
+.locked .seal{color:#8A9DB8}.done .seal{color:var(--engrave)}.now .seal{color:var(--gold)}
+.seal.fresh path{stroke-dasharray:1;animation:engrave 1.7s ease-out}
+@keyframes engrave{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.panel{position:sticky;top:24px;background:#fff;border-radius:10px;padding:clamp(20px,2.8vw,38px)}
+.ptop{display:flex;gap:18px;align-items:center}
+.ptop .seal{width:84px;color:var(--engrave)}
+.ptop h2{font-size:clamp(24px,2.4vw,32px);font-stretch:108%}
+.state{margin-top:16px;font-size:16px}
+.panel h3{font-size:18px;margin:24px 0 6px}
+.check{display:flex;gap:13px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
+.check input{appearance:none;flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #7A8FAD;display:grid;place-items:center;cursor:inherit}
+.check input:checked{background:var(--engrave);border-color:var(--engrave)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.check time{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+.check.off{cursor:not-allowed;color:var(--soft)}
+.reward{background:var(--tint);border-radius:6px;padding:11px 15px;margin-top:18px}
+.reward.won{background:var(--gold)}
+.panel textarea{width:100%;min-height:120px;resize:vertical}
+.noteread{white-space:pre-wrap;overflow-wrap:anywhere}
+.nrow{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;color:var(--soft);margin:2px 0 14px}
+.close{display:none;min-height:44px;font-weight:600}
+
+/* coach */
+.dist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:26px}
+.dist button{padding:12px 10px;border-radius:8px;border:1.5px solid transparent;font-size:14.5px;line-height:1.2;display:flex;flex-direction:column;gap:6px}
+.dist button:hover{border-color:var(--line)}
+.dist button[aria-pressed=true]{background:#fff;border-color:var(--engrave)}
+.dist strong{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.dist i{display:block;height:5px;background:var(--engrave);border-radius:3px;min-width:5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input{flex:1 1 220px}
+.rows{background:#fff;border-radius:10px;overflow:hidden}
+.row,.rhead{display:grid;grid-template-columns:1.4fr 1.2fr 1.5fr 1fr 110px;gap:18px;align-items:center;width:100%;padding:13px 20px}
+.rhead{font-size:14.5px;color:var(--soft);padding-block:12px}
+.row{border-top:1px solid var(--line);min-height:62px}.row:hover{background:#F5F8FC}
+.row b{overflow-wrap:anywhere}
+.bar{display:flex;align-items:center;gap:11px;font-variant-numeric:tabular-nums}
+.bar span{flex:1;height:7px;background:var(--tint);border-radius:4px;overflow:hidden}.bar span i{display:block;height:100%;background:var(--engrave)}
+.quiet{color:#A33D1E;font-weight:600}
+.empty{padding:34px 20px}
+
+/* berichten */
+.shade{position:fixed;inset:0;background:#0A1E3C88;z-index:8}
+.chat{position:fixed;z-index:9;inset:0 0 0 auto;width:min(440px,100%);background:#fff;display:grid;grid-template-rows:auto 1fr auto}
+.chat>div:first-child{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.chat h2{font-size:21px}
+.log{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:84%;padding:10px 14px;border-radius:10px 10px 10px 2px;background:var(--tint);align-self:start;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{background:var(--ink);color:#fff;align-self:end;border-radius:10px 10px 2px 10px}
+.msg small{display:block;font-size:13.5px;opacity:.85}
+.chat form{padding:14px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.chat form textarea{min-height:48px;max-height:140px;resize:none}
+.about{grid-column:1/-1;display:flex;justify-content:space-between;font-size:15px;align-items:center}
+dialog{border:0;border-radius:10px;padding:28px;width:min(500px,calc(100% - 32px));color:inherit;margin:auto}
+dialog::backdrop{background:#0A1E3Caa}
+dialog form,dialog .stack{display:grid;gap:14px}
+.code{font-size:26px;font-weight:700;letter-spacing:.04em;background:var(--tint);padding:13px;border-radius:6px;text-align:center;overflow-wrap:anywhere}
+.inv{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:5px 0}
+.toast{position:fixed;z-index:20;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:14px 20px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 0 0 2px #fff}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr);align-items:start}.hero .word{font-size:19.5vw}.gate{max-width:420px;box-shadow:0 0 12px 8px var(--ink)}
+ header .who{display:none}header{gap:14px}header button{white-space:nowrap;font-size:15px}header .mark{width:28px}header .word{font-size:19px}
+ .road{display:block}.map{max-width:520px;margin:auto}
+ .panel{display:none}.panel.open{display:block;position:fixed;inset:0;z-index:7;overflow:auto;border-radius:0;padding-bottom:50px}.close{display:block}
+ .dist{display:flex;overflow-x:auto;margin-inline:-16px;padding:3px 16px}.dist button{flex:0 0 112px}
+ .rhead{display:none}.row{grid-template-columns:1fr auto;gap:5px 14px}.row .bar{grid-column:1/-1;order:5}.row .act{order:3;font-size:15px}.row .stg{order:2;font-size:15px;grid-column:1}.row .unr{order:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ───────── INHOUD VAN DE ROADMAP: pas hier teksten aan. Laat de id's staan, daar hangt de voortgang aan. ───────── */
+const STAGES=[
+ {id:"member",name:"Member",goal:"Kennismakingscall",groups:[
+   ["Om te beginnen",[["call","Kennismakingscall"],["tv","TradingView-instellingen video bekeken"],["lid","BYOND Member geworden"]]],
+   ["Tussenstops",[["trend","Trend"],["liq","Liquidity"],["sessies","Sessies"],["entry","Entry"],["mgmt","Management"],["bt","Backtesten"]]]]},
+ {id:"beginner",name:"Beginner",goal:"Strategie zelfstandig backtesten",groups:[
+   ["Mijlpaal",[["zelf","Strategie zelfstandig gebacktest"]]],
+   ["Tussenstops",[["stops","Buy/sell stops plaatsen"],["partials","Partials sluiten"],["be","Trade op break-even (BE) zetten"],["valid10","10 valid trades pakken"]]]]},
+ {id:"demo",name:"Demo Trader",goal:"Strategie demo traden",reward:"10% kortingsvoucher",groups:[
+   ["Mijlpaal",[["demo","Strategie op demo getraded"]]],
+   ["Tussenstops",[["p5","5% profit"],["v90","90% valid trades"],["ms2","2x MS entry"],["of2","2x OF entry"]]]]},
+ {id:"challenge",name:"Challenge Trader",goal:"Strategie op challenge traden",reward:"1 gratis call",groups:[
+   ["Mijlpaal",[["chal","Strategie op challenge getraded"]]],
+   ["Tussenstops",[["ph1","Phase 1: 10%"],["ph2","Phase 2: 5%"]]]]},
+ {id:"funded",name:"Funded Trader",goal:"Eerste payout",reward:"Funded Reward",groups:[
+   ["Mijlpaal",[["payout","Eerste payout ontvangen"]]],
+   ["Tussenstops",[["risk","Met 0,5% risk traden"],["pay15","1-5% payout"]]]]},
+ {id:"consistent",name:"Consistent Trader",goal:"Kapitaal opbouwen",groups:[
+   ["Mijlpaal",[["kap","Kapitaal opgebouwd"]]],
+   ["Tussenstops",[["herinv","Payouts herinvesteren"],["ftmo","Max allocation FTMO"]]]]},
+ {id:"capital",name:"Capital Manager",goal:"Sky is the limit",groups:[]}
+];
+STAGES.forEach(s=>s.items=s.groups.flatMap(g=>g[1].map(i=>s.id+"."+i[0])));
+const ALL=STAGES.flatMap(s=>s.items);
+
+const MARK=`<svg class="mark" viewBox="564 286 448 400" aria-hidden="true"><path fill="currentColor" d="M566 288H872C920 288 953 322 953 362C953 386 941 404 920 419L573 656V405H621V573L892 387C900 381 903 372 903 361C903 341 888 326 866 326H566ZM868 474H910C967 474 1010 520 1010 578C1010 638 965 684 902 684H573V677L621 643H894C934 643 962 614 962 577C962 540 934 511 896 511H817Z"/></svg>`;
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DAY=864e5, now=()=>Date.now();
+const date=t=>new Date(t).toLocaleDateString("nl-NL",{day:"numeric",month:"short"});
+const ago=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/DAY+.5);return d<=0?"Vandaag":d==1?"Gisteren":d<14?d+" dagen geleden":date(t)};
+const stageDone=(s,i)=>STAGES[i].items.every(x=>s.done[x]);
+const level=s=>{let i=0;while(i<6&&stageDone(s,i))i++;return i};
+const pct=s=>Math.round(ALL.filter(x=>s.done[x]).length/ALL.length*100);
+const unread=(s,asCoach)=>s.msgs.filter(m=>!m.read&&m.coach!=asCoach).length;
+const active=s=>Math.max(s.joined,s.noteAt||0,...Object.values(s.done),...s.msgs.filter(m=>!m.coach).map(m=>m.at));
+
+/* ───────── OPSLAG: demo (in deze browser) of live (Supabase), met dezelfde functies ───────── */
+const cfg=window.BYOND_CONFIG||{}, LIVE=!!(cfg.url&&cfg.key);
+const demoApi=()=>{
+  let db; const KEY="byond-demo-1";
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(!db){
+    const mk=(id,name,n,quiet,msgs=[],notes={})=>({id,name,joined:now()-(n*4+quiet+3)*DAY,noteAt:0,notes,
+      done:Object.fromEntries(ALL.slice(0,n).map((x,i)=>[x,now()-((n-1-i)*4+quiet)*DAY])),
+      msgs:msgs.map(([coach,body,d,read,stage])=>({coach,body,at:now()-d*DAY,read,stage}))});
+    db={invites:[],students:[
+      mk("d1","Sanne (voorbeeld)",11,0,[[false,"Wanneer telt een trade als valid?",1.2,true,"beginner"],[true,"Goede vraag. Stuur je laatste backtest mee, dan lopen we hem samen na.",.9,false]],{member:"Sessies nog een keer terugkijken.\nVraag voor de call: hoe kies ik mijn sessie?"}),
+      mk("d2","Milan (voorbeeld)",16,1,[[false,"Ik zit op 4% profit in demo. Kan ik de challenge al voorbereiden?",.1,false,"demo"]]),
+      mk("d3","Yara (voorbeeld)",5,9),mk("d4","Tom (voorbeeld)",21,2),
+      mk("d5","Lina (voorbeeld)",2,0,[[false,"De video met instellingen opent niet bij mij.",.3,false,"member"]]),
+      mk("d6","Noah (voorbeeld)",12,12),mk("d7","Eva (voorbeeld)",24,3)]};
+  }
+  const S=id=>db.students.find(s=>s.id==id);
+  return {
+    async session(){return null},
+    async demo(role){return role=="coach"?{id:"coach",name:"Coach",role}:{id:"d1",name:S("d1").name,role}},
+    async load(me){return structuredClone(me.role=="coach"?db.students:[S(me.id)])},
+    async setDone(id,item,on){if(on)S(id).done[item]=now();else delete S(id).done[item];save()},
+    async note(id,stage,body){S(id).notes[stage]=body;S(id).noteAt=now();save()},
+    async send(id,coach,body,stage){S(id).msgs.push({coach,body,stage,at:now(),read:false});save()},
+    async read(id,coach){S(id).msgs.forEach(m=>{if(m.coach!=coach)m.read=true});save()},
+    async invites(){return db.invites},
+    async invite(name){const i={name,code:"DEMO"+Math.random().toString(36).slice(2,10).toUpperCase()};db.invites.push(i);save();return i},
+    async revoke(code){db.invites=db.invites.filter(i=>i.code!=code);save()},
+    async logout(){}
+  };
+};
+const liveApi=async()=>{
+  if(!window.supabase) await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=ok;s.onerror=()=>no(Error("netwerk"));document.head.append(s)});
+  const sb=window.supabase.createClient(cfg.url,cfg.key), ok=r=>{if(r.error)throw r.error;return r.data};
+  const all=async(t,...keys)=>{let out=[];for(let a=0;;a+=1000){let q=sb.from(t).select("*");keys.forEach(k=>q=q.order(k));const d=ok(await q.range(a,a+999));out.push(...d);if(d.length<1000)return out}};
+  const profile=async u=>u&&ok(await sb.from("profiles").select("*").eq("id",u.id).single());
+  const T=t=>+new Date(t);
+  return {
+    async session(){return profile(ok(await sb.auth.getSession()).session?.user)},
+    async login(email,password){return profile(ok(await sb.auth.signInWithPassword({email,password})).user)},
+    async signup(email,password,code){const d=ok(await sb.auth.signUp({email,password,options:{data:{code}}}));return d.session?profile(d.user):null},
+    async load(){
+      const [p,g,n,m]=await Promise.all([all("profiles","id"),all("progress","student_id","item_id"),all("notes","student_id","stage_id"),all("messages","created_at","id")]);
+      const by={};p.filter(x=>x.role=="student").forEach(x=>by[x.id]={id:x.id,name:x.name,joined:T(x.created_at),done:{},notes:{},noteAt:0,msgs:[]});
+      g.forEach(x=>{if(by[x.student_id])by[x.student_id].done[x.item_id]=T(x.done_at)});
+      n.forEach(x=>{const s=by[x.student_id];if(s){s.notes[x.stage_id]=x.body;s.noteAt=Math.max(s.noteAt,T(x.updated_at))}});
+      m.forEach(x=>by[x.student_id]?.msgs.push({coach:x.from_coach,body:x.body,stage:x.stage_id,at:T(x.created_at),read:!!x.read_at}));
+      return Object.values(by);
+    },
+    async setDone(id,item,on){ok(on?await sb.from("progress").upsert({student_id:id,item_id:item}):await sb.from("progress").delete().eq("student_id",id).eq("item_id",item))},
+    async note(id,stage,body){ok(await sb.from("notes").upsert({student_id:id,stage_id:stage,body,updated_at:new Date().toISOString()}))},
+    async send(id,coach,body,stage){ok(await sb.from("messages").insert({student_id:id,from_coach:coach,body,stage_id:stage||null}))},
+    async read(id){ok(await sb.rpc("mark_read",{sid:id}))},
+    async invites(){return ok(await sb.from("invites").select("*").is("used_at",null).eq("role","student").order("created_at"))},
+    async invite(name){return ok(await sb.from("invites").insert({name}).select().single())},
+    async revoke(code){ok(await sb.from("invites").delete().eq("code",code))},
+    async logout(){await sb.auth.signOut()}
+  };
+};
+
+/* ───────── GRAVURE: elk niveau heeft een eigen zegel, zoals op een bankbiljet ───────── */
+const SEAL=STAGES.map((_,i)=>{
+  const k=7+i*2,n=k*44,loops=[];
+  for(const [a,b,f] of [[33,13,k],[33,13,-k]]){let d="";for(let j=0;j<=n;j++){const t=j/n*2*Math.PI;d+=(j?"L":"M")+(50+a*Math.cos(t)+b*Math.cos(f*t)).toFixed(1)+" "+(50+a*Math.sin(t)+b*Math.sin(f*t)).toFixed(1)}loops.push(d+"Z")}
+  return loops;
+});
+const seal=(i,fresh)=>`<svg class="seal${fresh?" fresh":""}" viewBox="0 0 100 100" aria-hidden="true">${SEAL[i].map(d=>`<path pathLength="1" d="${d}"/>`).join("")}<text x="50" y="59">${i+1}</text></svg>`;
+
+function engraveHero(cv){
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches,t0=performance.now();
+  const draw=p=>{
+    const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,2);cv.width=w*r;cv.height=h*r;
+    const c=cv.getContext("2d");c.scale(r,r);c.lineWidth=.8;
+    const N=46,end=w*p;
+    for(let k=0;k<N;k++){const u=k/(N-1);
+      c.strokeStyle=k%9==4?"rgba(246,188,69,.75)":"rgba(128,166,220,.33)";c.beginPath();
+      for(let x=-4;x<=end;x+=5){const q=x/w;
+        const mid=h*(.9-.78*Math.pow(q,1.7)), amp=h*(.05+.16*Math.sin(q*Math.PI*2.2+.5)**2);
+        const y=mid+amp*Math.sin(u*Math.PI*2+q*9)+amp*.35*Math.sin(u*Math.PI*4-q*15);
+        x<0?c.moveTo(x,y):c.lineTo(x,y)}
+      c.stroke()}
+  };
+  const step=t=>{if(!cv.isConnected)return;const p=still?1:Math.min(1,(t-t0)/1900);draw(1-(1-p)**3);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  new ResizeObserver(()=>{if(performance.now()-t0>1900)draw(1)}).observe(cv);
+}
+
+/* ───────── STATUS ───────── */
+let api,me,students=[],cur=null,sel=0,filter=null,query="",sort="msg",ask=null,fresh=-1,timer,noteTimer,pendingNote=null,busy=0;
+const coach=()=>me.role=="coach", app=$("#app"), S=()=>students.find(s=>s.id==cur);
+let toastT;function toast(t){$("#live").innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>$("#live").innerHTML="",5500)}
+const failed=()=>toast("Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.");
+
+/* ───────── BEGINSCHERM ───────── */
+function start(mode="login"){
+  clearInterval(timer);me=null;students=[];cur=null;
+  const code=new URLSearchParams(location.search).get("code")||"";
+  app.innerHTML=`<section id="start"><canvas aria-hidden="true"></canvas><div class="hero"><div>${MARK}<h1 class="word">BYOND</h1>
+   <p class="lead">Jouw roadmap in valutatrading, van kennismakingscall tot Capital Manager.</p></div>
+   ${!LIVE?`<div class="gate"><h2>Bekijk de demo</h2><p>Met voorbeeldstudenten. Wat je aanpast, blijft in deze browser.</p><button class="btn hot" data-demo="student">Open als student</button><button class="btn ghost" data-demo="coach">Open als coach</button></div>`
+   :`<form class="gate"><h2>${mode=="login"?"Inloggen":"Account aanmaken"}</h2>
+    ${mode=="login"?"":`<label class="field">Uitnodigingscode<input name="code" required autocomplete="off" value="${esc(code)}"></label>`}
+    <label class="field">E-mailadres<input name="email" type="email" required autocomplete="email"></label>
+    <label class="field">Wachtwoord<input name="pw" type="password" required minlength="8" autocomplete="${mode=="login"?"current":"new"}-password"></label>
+    <p class="err" role="alert"></p><button class="btn hot">${mode=="login"?"Inloggen":"Account aanmaken"}</button>
+    <button type="button" class="link" data-mode>${mode=="login"?"Ik heb een uitnodigingscode":"Ik heb al een account"}</button></form>`}
+   </div><p class="risk" style="position:relative">Deze roadmap is educatief en geen financieel advies. Traden in valuta brengt risico's met zich mee, je kunt je inleg verliezen.</p></section>`;
+  engraveHero($("canvas"));
+  $$("[data-demo]").forEach(b=>b.onclick=async()=>enter(await api.demo(b.dataset.demo)));
+  const f=$("form.gate");if(!f)return;
+  $("[data-mode]").onclick=()=>start(mode=="login"?"signup":"login");
+  f.onsubmit=async e=>{e.preventDefault();const b=$(".btn",f),err=$(".err",f);b.disabled=true;err.textContent="";
+    try{const u=mode=="login"?await api.login(f.email.value.trim(),f.pw.value):await api.signup(f.email.value.trim(),f.pw.value,f.code.value.trim());
+      if(u){if(location.search)history.replaceState(null,"",location.pathname);return await enter(u)}
+      err.textContent="Open de link in je e-mail om je account te bevestigen. Daarna kun je inloggen."}
+    catch(x){err.textContent=/fetch|netwerk/i.test(x.message)?"Geen verbinding. Probeer het zo opnieuw.":mode=="login"?"Inloggen lukt niet. Controleer je e-mailadres en wachtwoord.":/database/i.test(x.message)?"Deze code klopt niet of is al gebruikt. Vraag je coach om een nieuwe.":/registered/i.test(x.message)?"Dit e-mailadres heeft al een account. Log in.":/password/i.test(x.message)?"Kies een sterker wachtwoord.":"Account aanmaken lukt nu niet. Probeer het later opnieuw."}
+    b.disabled=false};
+}
+async function enter(u){
+  me=u;students=await api.load(me);
+  if(!coach()){cur=me.id;sel=level(S())}
+  render();clearInterval(timer);
+  if(LIVE)timer=setInterval(()=>{if(!document.hidden)sync()},15000);
+}
+async function sync(){
+  if(busy||pendingNote||!me)return;
+  try{const d=await api.load(me);if(busy||pendingNote||!me||JSON.stringify(d)==JSON.stringify(students))return;students=d;refresh()}catch{}
+}
+/* Werkt de weergave bij zonder invoer die iemand aan het typen is te wissen. */
+function refresh(){
+  if(coach()&&!cur){drawRows();drawDist();return}
+  if(!S()){cur=null;return render()}
+  drawHead();drawMap();if(document.activeElement?.id!="note")drawPanel();
+  if($(".chat")){drawLog();markRead()}
+}
+
+/* ───────── KADER ───────── */
+function render(){
+  app.innerHTML=`<header></header>${LIVE?"":`<p class="demo">Demo met voorbeeldgegevens.</p>`}<main></main>`;
+  drawHead();coach()&&!cur?overview():road();scrollTo(0,0);
+}
+function drawHead(){
+  const s=S(),n=s?unread(s,coach()):0;
+  $("header").innerHTML=`${MARK}<span class="word">BYOND</span><span class="who">${esc(me.name)}</span>${s?`<button data-chat>Berichten${n?`<span class="count">${n}</span>`:""}</button>`:""}<button data-out>${LIVE?"Uitloggen":"Demo sluiten"}</button>`;
+  $("[data-out]").onclick=async()=>{await flushNote();await api.logout();start()};
+  const c=$("[data-chat]");if(c)c.onclick=()=>openChat();
+}
+
+/* ───────── ROADMAP ───────── */
+function road(){
+  const s=S();
+  $("main").innerHTML=`${coach()?`<button class="link" data-back>Terug naar alle studenten</button>`:""}<div class="intro"><div><h1>${coach()?esc(s.name):"Jouw roadmap"}</h1><p id="sub"></p></div></div>
+   <div class="road"><div class="map"></div><section class="panel" aria-label="Details van dit niveau"></section></div>`;
+  const b=$("[data-back]");if(b)b.onclick=()=>{cur=null;render()};
+  drawMap();drawPanel();
+}
+const P=148,Y=i=>52+i*P;
+function drawMap(){
+  const s=S(),lv=level(s);let svg="";
+  $("#sub").textContent=`${coach()?"Werkt":"Je werkt"} nu aan niveau ${lv+1}, BYOND ${STAGES[lv].name}. ${ALL.filter(x=>s.done[x]).length} van ${ALL.length} stappen afgerond.`;
+  for(let i=0;i<6;i++){
+    const L=i%2==0,x=L?76:324,b=L?-12:412,y=Y(i),y2=Y(i+1),d=`M${x} ${y}C${b} ${y} ${b} ${y2} ${x} ${y2}`;
+    const it=STAGES[i].items,n=it.filter(k=>s.done[k]).length;
+    svg+=`<path class="track" d="${d}"/><path class="trail" pathLength="100" d="${d}" stroke-dasharray="${n?n/it.length*100:0} 200" ${n?"":'visibility="hidden"'}/>`;
+    it.forEach((k,j)=>{const t=.13+.74*(it.length>1?j/(it.length-1):.5),u=1-t,c=[u**3,3*u*u*t,3*u*t*t,t**3];
+      svg+=`<circle class="bead${s.done[k]?" on":""}" r="4.6" cx="${x*(c[0]+c[3])+b*(c[1]+c[2])}" cy="${y*(c[0]+c[1])+y2*(c[2]+c[3])}"/>`});
+  }
+  const foc=document.activeElement?.dataset?.node;
+  $(".map").innerHTML=`<svg viewBox="0 0 400 992" aria-hidden="true">${svg}</svg>`+STAGES.map((g,i)=>{
+    const st=i<lv?"done":i==lv?"now":"locked",n=g.items.filter(k=>s.done[k]).length;
+    return `<button class="node ${st}" data-node="${i}" aria-current="${i==sel}" style="top:${(Y(i)-46.6)/9.92}%">${seal(i,i==fresh)}<span><b>${g.name}</b><small>${st=="done"?"Afgerond":st=="now"&&g.items.length?`${n} van ${g.items.length} stappen`:g.goal}</small></span></button>`}).join("");
+  fresh=-1;
+  $$("[data-node]").forEach(b=>b.onclick=async()=>{await flushNote();sel=+b.dataset.node;drawMap();drawPanel();const p=$(".panel");p.classList.add("open");p.scrollTop=0;if(innerWidth<=900)$(".close").focus()});
+  if(foc!=null)$(`[data-node="${foc}"]`)?.focus({preventScroll:true});
+}
+function drawPanel(){
+  const s=S(),g=STAGES[sel],lv=level(s),locked=sel>lv,foc=document.activeElement?.dataset?.item;
+  const state=locked?`Dit niveau opent als BYOND ${STAGES[sel-1].name} is afgerond.`:sel<lv?"Dit niveau is afgerond.":g.items.length?"":coach()?"Alle niveaus zijn doorlopen.":"Je hebt de hele roadmap doorlopen. Sky is the limit.";
+  $(".panel").innerHTML=`<button class="close link">Terug naar de roadmap</button><div class="ptop">${seal(sel)}<div><h2>BYOND ${g.name}</h2><p class="soft">${g.goal}</p></div></div>
+   ${state?`<p class="state">${state}</p>`:""}
+   ${g.reward?`<p class="reward${locked?"":" won"}">${locked?"Vrij te spelen bij dit niveau":"Vrijgespeeld"}: <b>${g.reward}</b></p>`:""}
+   ${g.groups.map(([t,it])=>`<h3>${t}</h3>`+it.map(([id,label])=>{const k=g.id+"."+id,on=s.done[k];return `<label class="check${locked?" off":""}"><input type="checkbox" data-item="${k}" ${on?"checked":""} ${locked?"disabled":""}><span>${label}</span>${on?`<time>${date(on)}</time>`:""}</label>`}).join("")).join("")}
+   <h3><label for="note">Aantekeningen</label></h3>
+   ${coach()?`<p id="note" class="noteread${s.notes[g.id]?"":" soft"}">${esc(s.notes[g.id]||"Nog geen aantekeningen bij dit niveau.")}</p><br>`:`<textarea id="note" maxlength="20000" placeholder="Wat wil je onthouden of terugkijken?">${esc(s.notes[g.id]||"")}</textarea><div class="nrow"><span>Je coach kan meelezen.</span><span id="saved"></span></div>`}
+   <button class="btn" data-ask>${coach()?"Stuur een bericht over dit niveau":"Stel een vraag over dit niveau"}</button>`;
+  $(".close").onclick=closePanel;
+  $("[data-ask]").onclick=()=>openChat(g.id);
+  $$("[data-item]").forEach(c=>c.onchange=()=>tick(c.dataset.item,c.checked));
+  if(foc)$(`[data-item="${foc}"]`)?.focus({preventScroll:true});
+  const n=$("textarea#note");if(n){n.oninput=()=>{$("#saved").textContent="Opslaan…";pendingNote={id:s.id,stage:g.id,body:n.value};clearTimeout(noteTimer);noteTimer=setTimeout(flushNote,700)};n.onblur=flushNote}
+}
+function closePanel(){$(".panel")?.classList.remove("open");$(`[data-node="${sel}"]`)?.focus()}
+async function flushNote(){
+  clearTimeout(noteTimer);const p=pendingNote;if(!p)return;pendingNote=null;busy++;
+  const s=students.find(x=>x.id==p.id);if(s){s.notes[p.stage]=p.body;s.noteAt=now()}
+  try{await api.note(p.id,p.stage,p.body);if($("#saved")&&!pendingNote)$("#saved").textContent="Opgeslagen"}
+  catch{pendingNote??=p;if($("#saved"))$("#saved").textContent="Niet opgeslagen";failed()}busy--;
+}
+async function tick(k,on){
+  const s=S(),before=level(s),old=s.done[k];
+  if(on)s.done[k]=now();else delete s.done[k];
+  const after=level(s);
+  if(after>before){fresh=after;const r=STAGES[after].reward;toast(`BYOND ${STAGES[after].name} bereikt.${r?` Vrijgespeeld: ${r}.`:""}`)}
+  drawMap();drawPanel();busy++;
+  try{await api.setDone(s.id,k,on)}catch{if(old)s.done[k]=old;else delete s.done[k];if(S()==s){drawMap();drawPanel()}failed()}busy--;
+}
+
+/* ───────── BERICHTEN ───────── */
+function openChat(stage=null){
+  ask=stage;closeChat();const s=S(),back=document.activeElement;
+  const d=document.createElement("div");d.id="chatwrap";
+  d.innerHTML=`<div class="shade"></div><section class="chat" role="dialog" aria-modal="true" aria-label="Berichten"><div><h2>${coach()?esc(s.name):"Je coach"}</h2><button class="link" data-x>Sluiten</button></div><div class="log" tabindex="0"></div><form><div class="about" ${stage?"":"hidden"}><span>Over BYOND ${stage?STAGES.find(g=>g.id==stage).name:""}</span><button type="button" class="link" data-noask>Weghalen</button></div><textarea aria-label="Bericht" maxlength="4000" required rows="1" placeholder="Schrijf een bericht"></textarea><button class="btn">Verstuur</button></form></section>`;
+  document.body.append(d);d.back=back;drawLog();markRead();
+  const ta=$("textarea",d),f=$("form",d);ta.focus();
+  ta.oninput=()=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+3+"px"};
+  ta.onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches&&!e.isComposing){e.preventDefault();f.requestSubmit()}};
+  $("[data-x]",d).onclick=$(".shade",d).onclick=closeChat;
+  $("[data-noask]",d).onclick=()=>{ask=null;$(".about",d).hidden=true};
+  d.onkeydown=e=>{if(e.key!="Tab")return;const a=$$("button,textarea,.log",d).filter(x=>x.offsetParent),i=a.indexOf(document.activeElement);if(e.shiftKey&&i==0){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&i==a.length-1){e.preventDefault();a[0].focus()}};
+  f.onsubmit=async e=>{e.preventDefault();const body=ta.value.trim(),b=$(".btn",f);if(!body||b.disabled)return;b.disabled=true;busy++;
+    try{await api.send(s.id,coach(),body,ask);s.msgs.push({coach:coach(),body,stage:ask,at:now(),read:false});ask=null;$(".about",d).hidden=true;ta.value="";ta.style.height="";drawLog()}
+    catch{toast("Versturen is niet gelukt. Je bericht staat er nog, probeer het opnieuw.")}busy--;b.disabled=false;ta.focus()};
+}
+function closeChat(){const d=$("#chatwrap");if(d){d.remove();if(d.back?.isConnected)d.back.focus()}}
+function drawLog(){
+  const l=$(".log"),s=S(),end=l.scrollHeight-l.scrollTop-l.clientHeight<60||!l.childElementCount;
+  l.innerHTML=s.msgs.map(m=>`<div class="msg${m.coach==coach()?" me":""}">${m.stage?`<small>Over BYOND ${esc(STAGES.find(g=>g.id==m.stage)?.name)}</small>`:""}${esc(m.body)}<small>${date(m.at)}, ${new Date(m.at).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")||`<p class="soft">${coach()?"Nog geen berichten met deze student.":"Nog geen berichten. Stel hier je eerste vraag aan je coach."}</p>`;
+  if(end||s.msgs.at(-1)?.coach==coach())l.scrollTop=l.scrollHeight;
+}
+async function markRead(){const s=S();if(!unread(s,coach()))return;busy++;try{await api.read(s.id,coach());s.msgs.forEach(m=>{if(m.coach!=coach())m.read=true});drawHead()}catch{}busy--}
+addEventListener("keydown",e=>{if(e.key=="Escape"){if($("#chatwrap"))closeChat();else if($(".panel.open"))closePanel()}});
+addEventListener("pagehide",flushNote);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushNote();else if(LIVE)sync()});
+
+/* ───────── COACH ───────── */
+function overview(){
+  $("main").innerHTML=`<div class="intro"><div><h1>Studenten</h1><p id="sum"></p></div><button class="btn" data-inv>Student uitnodigen</button></div><div class="dist" role="group" aria-label="Filter op niveau"></div>
+   <div class="tools"><input type="search" aria-label="Zoek student" placeholder="Zoek op naam" value="${esc(query)}"><select aria-label="Sorteren"><option value="msg">Nieuwe berichten eerst</option><option value="quiet">Langst niet actief eerst</option><option value="far">Verste voortgang eerst</option><option value="name">Naam</option></select></div><div class="rows"></div>`;
+  $("[data-inv]").onclick=invite;
+  $(".tools input").oninput=e=>{query=e.target.value;drawRows()};
+  const s=$(".tools select");s.value=sort;s.onchange=()=>{sort=s.value;drawRows()};
+  drawDist();drawRows();
+}
+function drawDist(){
+  const c=STAGES.map((_,i)=>students.filter(s=>level(s)==i).length),mx=Math.max(1,...c);
+  $(".dist").innerHTML=STAGES.map((g,i)=>`<button data-f="${i}" aria-pressed="${filter===i}"><strong>${c[i]}</strong><i style="width:${c[i]/mx*100}%;${c[i]?"":"background:var(--line)"}"></i>${g.name}</button>`).join("");
+  $$("[data-f]").forEach(b=>b.onclick=()=>{filter=filter===+b.dataset.f?null:+b.dataset.f;drawDist();drawRows();});
+  const w=students.filter(s=>unread(s,true)).length,q=students.filter(s=>now()-active(s)>7*DAY).length;
+  $("#sum").textContent=students.length?`${students.length} ${students.length==1?"student":"studenten"}. ${w} met een nieuw bericht, ${q} langer dan een week niet actief.`:"";
+}
+function drawRows(){
+  const l=students.filter(s=>(filter===null||level(s)==filter)&&s.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const nm=(a,b)=>a.name.localeCompare(b.name,"nl");
+  l.sort({msg:(a,b)=>unread(b,true)-unread(a,true)||active(b)-active(a),quiet:(a,b)=>active(a)-active(b),far:(a,b)=>pct(b)-pct(a)||nm(a,b),name:nm}[sort]);
+  $(".rows").innerHTML=l.length?`<div class="rhead" aria-hidden="true"><span>Student</span><span>Niveau</span><span>Voortgang</span><span>Laatst actief</span><span>Berichten</span></div>`+l.map(s=>{const a=active(s),n=unread(s,true);return `<button class="row" data-s="${esc(s.id)}"><b>${esc(s.name)}</b><span class="stg">${STAGES[level(s)].name}</span><span class="bar"><span><i style="width:${pct(s)}%"></i></span>${pct(s)}%</span><span class="act${now()-a>7*DAY?" quiet":""}">${ago(a)}</span><span class="unr">${n?`<span class="count" style="margin:0">${n} nieuw</span>`:""}</span></button>`}).join("")
+   :`<p class="empty">${students.length?"Geen studenten gevonden. Pas je zoekopdracht of het niveau aan.":"Nog geen studenten. Nodig je eerste student uit, dan verschijnt die hier na het aanmaken van een account."}</p>`;
+  $$("[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;sel=level(S());render()});
+}
+async function invite(){
+  const d=document.createElement("dialog");document.body.append(d);d.onclose=()=>d.remove();
+  const form=async()=>{
+    d.innerHTML=`<form><h2>Student uitnodigen</h2><label class="field">Naam van de student<input name="n" required maxlength="80" autocomplete="off"></label><button class="btn">Maak uitnodiging</button></form><div class="open" style="margin-top:20px"></div><button class="link" data-c>Sluiten</button>`;
+    $("[data-c]",d).onclick=()=>d.close();
+    $("form",d).onsubmit=async e=>{e.preventDefault();const b=$(".btn",d);b.disabled=true;try{show(await api.invite(e.target.n.value.trim()))}catch{failed();b.disabled=false}};
+    try{const l=await api.invites(),o=$(".open",d);if(!o||!l.length)return;
+      o.innerHTML=`<h3>Nog niet gebruikt</h3>`+l.map(i=>`<div class="inv"><span>${esc(i.name)}</span><span><button class="link" data-show="${esc(i.code)}">Bekijk</button>&emsp;<button class="link" data-rev="${esc(i.code)}">Trek in</button></span></div>`).join("");
+      $$("[data-show]",o).forEach(b=>b.onclick=()=>show(l.find(i=>i.code==b.dataset.show)));
+      $$("[data-rev]",o).forEach(b=>b.onclick=async()=>{try{await api.revoke(b.dataset.rev);form()}catch{failed()}})}catch{}
+  };
+  const show=i=>{
+    const url=location.origin+location.pathname+"?code="+encodeURIComponent(i.code),txt=`Welkom bij BYOND, ${i.name}. Maak je account aan en open je persoonlijke roadmap: ${url}\nJe uitnodigingscode is ${i.code}`;
+    d.innerHTML=`<div class="stack"><h2>Uitnodiging voor ${esc(i.name)}</h2><p class="code">${esc(i.code)}</p><p>${LIVE?"Stuur deze code naar de student. Hij werkt één keer.":"In de demo werkt deze code niet echt. Live maakt de student hiermee een account aan."}</p><button class="btn" data-cp>Kopieer uitnodiging</button><button class="link" data-c>Sluiten</button></div>`;
+    $("[data-c]",d).onclick=()=>d.close();
+    $("[data-cp]",d).onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Uitnodiging gekopieerd.");d.close()}catch{$(".code",d).textContent=txt;$(".code",d).style.cssText="font-size:15px;text-align:left;user-select:all"}};
+  };
+  d.showModal();form();
+}
+
+(async()=>{
+  if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+  try{api=LIVE?await liveApi():demoApi();const u=await api.session();u?await enter(u):start(new URLSearchParams(location.search).get("code")?"signup":"login")}
+  catch{app.innerHTML=`<main><h1>BYOND kan niet laden</h1><p>Controleer je internetverbinding en laad de pagina opnieuw.</p><br><button class="btn" onclick="location.reload()">Opnieuw laden</button></main>`}
+})();
+</script>
+</body>
+</html>
