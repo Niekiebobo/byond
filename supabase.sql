@@ -223,5 +223,86 @@ revoke all on public.purchases from anon, authenticated;
 grant select, insert, delete on public.purchases to authenticated;
 notify pgrst, 'reload schema';
 
+-- Betalingen per 4 weken
+create table if not exists public.payments (
+  id bigint generated always as identity primary key,
+  student_id uuid not null references public.profiles on delete cascade,
+  block int not null check (block between 1 and 500), -- 1 = week 1-4, 2 = week 5-8, enzovoort
+  student_at timestamptz, -- student: ik heb betaald
+  coach_at timestamptz,   -- coach: betaling is binnen
+  unique (student_id, block)
+);
+alter table public.payments enable row level security;
+drop policy if exists "lezen" on public.payments;
+drop policy if exists "coach beheert" on public.payments;
+create policy "lezen" on public.payments for select to authenticated using (student_id = auth.uid() or public.is_coach());
+create policy "coach beheert" on public.payments for all to authenticated using (public.is_coach()) with check (public.is_coach());
+revoke all on public.payments from anon, authenticated;
+grant select, delete on public.payments to authenticated;
+grant insert (student_id, block) on public.payments to authenticated;
+grant update (coach_at) on public.payments to authenticated;
+
+-- De student vinkt alleen zijn eigen rondje aan, en alleen zolang de coach nog niet heeft bevestigd.
+create or replace function public.student_paid(pid bigint, is_paid boolean) returns void
+language sql security definer set search_path = '' as $$
+  update public.payments set student_at = case when is_paid then now() end
+  where id = pid and student_id = auth.uid() and coach_at is null;
+$$;
+revoke execute on function public.student_paid(bigint, boolean) from public, anon;
+grant execute on function public.student_paid(bigint, boolean) to authenticated;
+-- Week 1 begint op de dag dat het eerste pakket is gekoppeld; een coach kan de datum aanpassen.
+alter table public.plans add column if not exists start_on date;
+insert into public.plans (student_id, start_on)
+  select student_id, (min(created_at) at time zone 'Europe/Amsterdam')::date from public.purchases group by student_id
+on conflict (student_id) do update set start_on = coalesce(public.plans.start_on, excluded.start_on);
+notify pgrst, 'reload schema';
+
+-- Studenten op inactief zetten
+alter table public.profiles add column if not exists active boolean not null default true;
+grant update (active) on public.profiles to authenticated;
+drop policy if exists "coach zet actief" on public.profiles;
+create policy "coach zet actief" on public.profiles for update to authenticated
+  using (public.is_coach() and role = 'student') with check (public.is_coach() and role = 'student');
+
+-- Een inactieve student kan alles nog bekijken en berichten sturen, maar niets meer aanpassen.
+create or replace function public.may_write(sid uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.is_coach() or (sid = auth.uid() and exists (select 1 from public.profiles where id = sid and active));
+$$;
+revoke execute on function public.may_write(uuid) from public, anon;
+grant execute on function public.may_write(uuid) to authenticated;
+
+drop policy if exists "voortgang" on public.progress;
+drop policy if exists "voortgang lezen" on public.progress;
+drop policy if exists "voortgang maken" on public.progress;
+drop policy if exists "voortgang wijzigen" on public.progress;
+drop policy if exists "voortgang verwijderen" on public.progress;
+create policy "voortgang lezen" on public.progress for select to authenticated using (student_id = auth.uid() or public.is_coach());
+create policy "voortgang maken" on public.progress for insert to authenticated with check (public.may_write(student_id));
+create policy "voortgang wijzigen" on public.progress for update to authenticated using (public.may_write(student_id)) with check (public.may_write(student_id));
+create policy "voortgang verwijderen" on public.progress for delete to authenticated using (public.may_write(student_id));
+
+drop policy if exists "notities maken" on public.notes;
+drop policy if exists "notities wijzigen" on public.notes;
+create policy "notities maken" on public.notes for insert to authenticated with check (student_id = auth.uid() and public.may_write(student_id));
+create policy "notities wijzigen" on public.notes for update to authenticated
+  using (student_id = auth.uid() and public.may_write(student_id)) with check (student_id = auth.uid() and public.may_write(student_id));
+
+drop policy if exists "afvinken" on public.tasks;
+create policy "afvinken" on public.tasks for update to authenticated using (public.may_write(student_id)) with check (public.may_write(student_id));
+
+create or replace function public.student_paid(pid bigint, is_paid boolean) returns void
+language sql security definer set search_path = '' as $$
+  update public.payments set student_at = case when is_paid then now() end
+  where id = pid and student_id = auth.uid() and coach_at is null and public.may_write(student_id);
+$$;
+create or replace function public.student_appointment(aid bigint, txt text default null, is_done boolean default null) returns void
+language sql security definer set search_path = '' as $$
+  update public.appointments set learned = coalesce(txt, learned),
+    done = case when kind = 'deadline' then coalesce(is_done, done) else done end
+  where id = aid and student_id = auth.uid() and public.may_write(student_id);
+$$;
+notify pgrst, 'reload schema';
+
 -- Pas 'Coach' aan naar je eigen naam. Voor elke extra coach voer je alleen deze regel opnieuw uit.
 insert into public.invites (name, role) values ('Coach', 'coach') returning code as jouw_coachcode;

@@ -176,6 +176,8 @@ a.btn{display:inline-grid;place-items:center;text-decoration:none}a.link{color:i
 .pay.paid input:checked{background:var(--gold);border-color:var(--gold)}.pay.paid input:checked::after{border-color:var(--ink)}.pay.paid input:not(:checked){background:none;border-color:#BCCBE0}
 .pay .link{margin-top:auto;font-size:14.5px;text-align:left}
 .payer{background:#fff;border-radius:10px;padding:18px 20px;margin-bottom:14px}.payer .sechead{margin:0 0 10px}.payer h3{font-size:19px;overflow-wrap:anywhere}
+.off-note{background:#FFF0CC;border-radius:8px;padding:13px 18px;margin-bottom:22px}
+.headacts{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;justify-content:space-between}
 .buys{margin-bottom:24px}.buy{display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-items:center;padding:10px 20px;min-height:60px;border-top:1px solid var(--line)}.buy:first-child{border:0}.buy b{overflow-wrap:anywhere}.buy small{display:block;font-size:14.5px;color:var(--soft)}
 .row b small{display:block;font-weight:400;font-size:14.5px;color:var(--soft)}
 /* pakketten */
@@ -294,7 +296,10 @@ const startOf=s=>s.start||(s.buys.length?iso(Math.min(...s.buys.map(b=>b.at))):"
 const plus=(d,n)=>{const [y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x+n)};
 const span=(d,n)=>{const a=plus(d,(n-1)*28),b=plus(d,n*28-1),f=(t,y)=>t.toLocaleDateString("nl-NL",{day:"numeric",month:"short",...(y?{year:"numeric"}:{})}),y=a.getFullYear()!=b.getFullYear();return `${f(a,y)} t/m ${f(b,y)}`};
 const weekNow=d=>{const t=plus(iso(now()),0);return Math.floor(Math.round((t-plus(d,0))/DAY)/7)+1};
-const toCheck=()=>students.reduce((n,s)=>n+s.pays.filter(p=>p.st&&!p.co).length,0);
+const running=()=>students.filter(s=>s.on);
+/* Een inactieve student kijkt alleen nog mee. */
+const ro=()=>!coach()&&!S().on;
+const toCheck=()=>running().reduce((n,s)=>n+s.pays.filter(p=>p.st&&!p.co).length,0);
 const callsOf=s=>s.appts.filter(a=>a.kind=="call").sort((a,b)=>a.at-b.at);
 const pct=s=>Math.round(ALL.filter(x=>s.done[x]).length/ALL.length*100);
 const toGo=(s,i)=>STAGES.slice(0,i).flatMap(g=>g.items).filter(k=>!s.done[k]).length;
@@ -305,12 +310,12 @@ const active=s=>Math.max(s.joined,s.noteAt||0,...Object.values(s.done),...s.msgs
 /* ───────── OPSLAG: demo (in deze browser) of live (Supabase), met dezelfde functies ───────── */
 const cfg=window.BYOND_CONFIG||{}, LIVE=!!(cfg.url&&cfg.key);
 const demoApi=()=>{
-  let db; const KEY="byond-demo-6";
+  let db; const KEY="byond-demo-7";
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
   try{db=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(!db){
     const ap=(id,kind,title,d,h,min,learned="",done=false)=>({id,kind,title,at:new Date().setHours(h,0,0,0)+d*DAY,min,done,tasks:learned?learned.split("|").map((body,i)=>({id:id*10+i,body:body.replace("*",""),done:body[0]=="*"})):[]});
-    let c=0;const mk=(id,name,n,quiet,msgs=[],notes={},wait=false,appts=[],total=0)=>({id,name,appts,total:0,start:"",pays:total?[1,2,3,4].slice(0,id=="d1"?4:2).map(n=>({id:id+"p"+n,n,st:n<4?now()-9*DAY:0,co:n<(id=="d1"?4:2)?now()-8*DAY:0})):[],buys:total?[{id:id+"b",pid:1,name:"Voorbeeldpakket",calls:total,at:now()-20*DAY}]:[],ok:Object.fromEntries(STAGES.filter(g=>g.items.length&&(c=ALL.indexOf(g.items.at(-1))+1)<=n&&!(wait&&c==n)).map(g=>[g.id,{seen:true}])),joined:now()-(n*4+quiet+3)*DAY,noteAt:0,notes,
+    let c=0;const mk=(id,name,n,quiet,msgs=[],notes={},wait=false,appts=[],total=0)=>({id,name,on:id!="d6",appts,total:0,start:"",pays:total?[1,2,3,4].slice(0,id=="d1"?4:2).map(n=>({id:id+"p"+n,n,st:n<4?now()-9*DAY:0,co:n<(id=="d1"?4:2)?now()-8*DAY:0})):[],buys:total?[{id:id+"b",pid:1,name:"Voorbeeldpakket",calls:total,at:now()-20*DAY}]:[],ok:Object.fromEntries(STAGES.filter(g=>g.items.length&&(c=ALL.indexOf(g.items.at(-1))+1)<=n&&!(wait&&c==n)).map(g=>[g.id,{seen:true}])),joined:now()-(n*4+quiet+3)*DAY,noteAt:0,notes,
       done:Object.fromEntries(ALL.slice(0,n).map((x,i)=>[x,now()-((n-1-i)*4+quiet)*DAY])),
       msgs:msgs.map(([coach,body,d,read,stage])=>({coach,body,at:now()-d*DAY,read,stage}))});
     db={invites:[],students:[
@@ -344,6 +349,8 @@ const demoApi=()=>{
     async buy(id,p){S(id).buys.push({id:"b"+now(),pid:p.id,name:p.name,calls:p.calls,at:now()});save()},
     async unbuy(id,bid){S(id).buys=S(id).buys.filter(b=>b.id!=bid);save()},
     async saveAppt(id,a){db.students.forEach(s=>s.appts=s.appts.filter(x=>x.id!=a.id));S(id).appts.push({...a,id:a.id||now()});save()},
+    async addAppts(id,rows){rows.forEach((a,i)=>S(id).appts.push({...a,id:now()+i}));save()},
+    async setActive(id,on){S(id).on=on;save()},
     async delAppt(aid){db.students.forEach(s=>s.appts=s.appts.filter(x=>x.id!=aid));save()},
     async addTask(id,aid,body){S(id).appts.find(a=>a.id==aid).tasks.push({id:now(),body,done:false});save()},
     async tickTask(id,aid,tid,on){S(id).appts.find(a=>a.id==aid).tasks.find(t=>t.id==tid).done=on;save()},
@@ -362,6 +369,7 @@ const liveApi=async()=>{
   const sb=window.supabase.createClient(cfg.url,cfg.key), ok=r=>{if(r.error)throw r.error;return r.data};
   const fresh3=e=>{if(["PGRST205","42P01","PGRST202"].includes(e.code))e.byond="De database mist nog de laatste update. Voer het nieuwste bestand voor Supabase uit in de SQL Editor.";throw e};
   const all=async(t,...keys)=>{let out=[];for(let a=0;;a+=1000){let q=sb.from(t).select("*");keys.forEach(k=>q=q.order(k));const d=ok(await q.range(a,a+999));out.push(...d);if(d.length<1000)return out}};
+  const apRow=(id,a)=>({student_id:id,kind:a.kind,title:a.title,starts_at:new Date(a.at).toISOString(),minutes:a.min});
   const profile=async u=>u&&ok(await sb.from("profiles").select("*").eq("id",u.id).single());
   const T=t=>+new Date(t);
   return {
@@ -370,7 +378,7 @@ const liveApi=async()=>{
     async signup(email,password,code){const d=ok(await sb.auth.signUp({email,password,options:{data:{code}}}));return d.session?profile(d.user):null},
     async load(){
       const [p,g,n,m,o,l,a,k,b,y]=await Promise.all([all("profiles","id"),all("progress","student_id","item_id"),all("notes","student_id","stage_id"),all("messages","created_at","id"),all("approvals","student_id","stage_id"),all("plans","student_id"),all("appointments","starts_at","id"),all("tasks","id"),all("purchases","id"),all("payments","block","id")]).catch(fresh3);
-      const by={};p.filter(x=>x.role=="student").forEach(x=>by[x.id]={id:x.id,name:x.name,joined:T(x.created_at),done:{},notes:{},noteAt:0,msgs:[],ok:{},total:0,start:"",buys:[],pays:[],appts:[]});
+      const by={};p.filter(x=>x.role=="student").forEach(x=>by[x.id]={id:x.id,name:x.name,on:x.active!==false,joined:T(x.created_at),done:{},notes:{},noteAt:0,msgs:[],ok:{},total:0,start:"",buys:[],pays:[],appts:[]});
       g.forEach(x=>{if(by[x.student_id])by[x.student_id].done[x.item_id]=T(x.done_at)});
       n.forEach(x=>{const s=by[x.student_id];if(s){s.notes[x.stage_id]=x.body;s.noteAt=Math.max(s.noteAt,T(x.updated_at))}});
       m.forEach(x=>by[x.student_id]?.msgs.push({coach:x.from_coach,body:x.body,stage:x.stage_id,at:T(x.created_at),read:!!x.read_at}));
@@ -397,7 +405,9 @@ const liveApi=async()=>{
     async delPay(id,pid){ok(await sb.from("payments").delete().eq("id",pid))},
     async buy(id,p){ok(await sb.from("purchases").insert({student_id:id,package_id:p.id,name:p.name,calls:p.calls}))},
     async unbuy(id,bid){ok(await sb.from("purchases").delete().eq("id",bid))},
-    async saveAppt(id,a){const row={student_id:id,kind:a.kind,title:a.title,starts_at:new Date(a.at).toISOString(),minutes:a.min};ok(a.id?await sb.from("appointments").update(row).eq("id",a.id):await sb.from("appointments").insert(row))},
+    async saveAppt(id,a){ok(await sb.from("appointments").update(apRow(id,a)).eq("id",a.id))},
+    async addAppts(id,rows){ok(await sb.from("appointments").insert(rows.map(a=>apRow(id,a))))},
+    async setActive(id,on){ok(await sb.from("profiles").update({active:on}).eq("id",id))},
     async delAppt(aid){ok(await sb.from("appointments").delete().eq("id",aid))},
     async addTask(id,aid,body){ok(await sb.from("tasks").insert({student_id:id,appointment_id:aid,body}))},
     async tickTask(id,aid,tid,on){ok(await sb.from("tasks").update({done:on}).eq("id",tid))},
@@ -519,11 +529,14 @@ function drawHead(){
 
 async function go(v){await flushNote();view=v;if(coach())cur=null;render();news();$(`[data-view="${v}"]`).focus({preventScroll:true})}
 /* Kop boven één student, voor de coach met tabs tussen roadmap en agenda. */
-const detailHead=()=>coach()?`<button class="link" data-back>Terug naar alle studenten</button>`:"";
+const detailHead=()=>coach()?`<div class="headacts"><button class="link" data-back>Terug naar alle studenten</button><button class="link" data-active>${S().on?"Zet op inactief":"Zet weer actief"}</button></div>${S().on?"":`<p class="off-note">Deze student is inactief en kan alleen nog meekijken en berichten sturen.</p>`}`
+  :S().on?"":`<p class="off-note">Je account staat op inactief. Je kunt alles nog bekijken. Wil je weer verder, stuur je coach dan een bericht.</p>`;
 const detailTabs=()=>coach()?`<div class="subs">${[["road","Roadmap"],["agenda","Agenda"]].map(([t,l])=>`<button data-tab="${t}" ${tab==t?`aria-current="true"`:""}>${l}</button>`).join("")}</div>`:"";
 function wireDetail(){
-  const b=$("[data-back]");if(b)b.onclick=()=>{cur=null;view="home";render()};
-  $$("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;render()});
+  const b=$("[data-back]");if(b)b.onclick=async()=>{await flushNote();cur=null;view="home";render()};
+  const t=$("[data-active]");if(t)t.onclick=async()=>{const s=S(),on=!s.on;if(!on&&!t.dataset.sure){t.dataset.sure=1;t.textContent="Klik nogmaals om te bevestigen";return}
+    t.disabled=true;await flushNote();busy++;try{await api.setActive(s.id,on);s.on=on;toast(on?`${s.name} is weer actief.`:`${s.name} staat nu op inactief.`)}catch{failed()}busy--;render()};
+  $$("[data-tab]").forEach(x=>x.onclick=async()=>{await flushNote();tab=x.dataset.tab;render()});
 }
 
 /* ───────── ROADMAP ───────── */
@@ -565,7 +578,7 @@ function drawBonus(){
 }
 function drawPanel(){
   const s=S(),g=STAGES[sel],lv=level(s),locked=sel>lv,foc=document.activeElement?.dataset?.item;
-  const ready=sel==lv&&waiting(s),fixed=locked||(sel<lv&&!coach());
+  const ready=sel==lv&&waiting(s),fixed=locked||ro()||(sel<lv&&!coach());
   const state=locked?coach()?`Dit niveau opent als je BYOND ${STAGES[sel-1].name} goedkeurt.`:`Dit niveau opent als je coach BYOND ${STAGES[sel-1].name} heeft goedgekeurd.`:sel<lv?"Dit niveau is goedgekeurd.":g.items.length?"":coach()?"Alle niveaus zijn doorlopen.":"Je hebt de hele roadmap doorlopen. Sky is the limit.";
   $(".panel").innerHTML=`<button class="close link">Terug naar de roadmap</button><div class="ptop">${seal(sel)}<div><h2>BYOND ${g.name}</h2><p class="soft">${g.goal}</p></div></div>
    ${state?`<p class="state">${state}</p>`:""}
@@ -576,7 +589,7 @@ function drawPanel(){
    ${coach()?sel==lv&&g.items.length?`<div class="sign"><p>${ready?`<b>Alles is afgevinkt.</b> Klopt het? Keur het niveau dan goed. Klopt er iets niet, haal dan het vinkje weg en stuur een bericht.`:`Je kunt dit niveau goedkeuren zodra alle stappen zijn afgevinkt.`}</p>${ready?`<button class="btn" data-approve>Keur ${g.name} goed</button>`:""}</div>`:sel==lv-1?`<button class="link" data-undo>Trek goedkeuring in</button>`:""
     :ready?`<div class="sign"><p><b>Wacht op goedkeuring.</b> Je hebt alles afgevinkt. Je coach controleert dit niveau en opent daarna het volgende.</p></div>`:""}
    <h3><label for="note">Aantekeningen</label></h3>
-   ${coach()?`<p id="note" class="noteread${s.notes[g.id]?"":" soft"}">${esc(s.notes[g.id]||"Nog geen aantekeningen bij dit niveau.")}</p><br>`:`<textarea id="note" maxlength="20000" placeholder="Wat wil je onthouden of terugkijken?">${esc(s.notes[g.id]||"")}</textarea><div class="nrow"><span>Je coach kan meelezen.</span><span id="saved"></span></div>`}
+   ${coach()||ro()?`<p id="note" class="noteread${s.notes[g.id]?"":" soft"}">${esc(s.notes[g.id]||"Nog geen aantekeningen bij dit niveau.")}</p><br>`:`<textarea id="note" maxlength="20000" placeholder="Wat wil je onthouden of terugkijken?">${esc(s.notes[g.id]||"")}</textarea><div class="nrow"><span>Je coach kan meelezen.</span><span id="saved"></span></div>`}
    <button class="btn" data-ask>${coach()?"Stuur een bericht over dit niveau":"Stel een vraag over dit niveau"}</button>`;
   $(".close").onclick=closePanel;$$("[data-conf]").forEach(b=>b.onclick=editLinks);
   $("[data-ask]").onclick=()=>openChat(g.id);
@@ -634,9 +647,9 @@ function drawAgenda(){
   const s=S(),c=callsOf(s),past=c.filter(over),soon=c.filter(a=>!over(a)),total=Math.max(bought(s),c.length),p=total?Math.round(past.length/total*100):0,sum=l=>l.reduce((n,a)=>n+a.min,0);
   const dl=s.appts.filter(a=>a.kind=="deadline").sort((a,b)=>a.at-b.at);
   const card=(a,i)=>{const o=over(a);return `<li class="call ${o?"past":a==soon[0]?"soon":""}"><span class="no">${a==soon[0]?"Eerstvolgende call":"Call "+(i+1)}</span><span class="day">${day(a.at)}</span><span>${tm(a.at)}, ${a.min} min</span>${a.title?`<span class="ttl">${esc(a.title)}</span>`:""}
-    ${a.tasks.length||coach()?`<div class="todo"><h3>To-do</h3>${a.tasks.map(t=>`<div class="tk"><label><input type="checkbox" data-task="${t.id}" data-ap="${a.id}" ${t.done?"checked":""}><span>${esc(t.body)}</span></label>${coach()?`<button data-deltask="${t.id}" data-ap="${a.id}" aria-label="Verwijder ${esc(t.body)}">×</button>`:""}</div>`).join("")}${coach()?`<form data-add="${a.id}"><input name="b" required maxlength="200" aria-label="Nieuwe taak" placeholder="Nieuwe taak" autocomplete="off"><button class="btn">Voeg toe</button></form>`:""}</div>`:""}
+    ${a.tasks.length||coach()?`<div class="todo"><h3>To-do</h3>${a.tasks.map(t=>`<div class="tk"><label><input type="checkbox" data-task="${t.id}" data-ap="${a.id}" ${t.done?"checked":""} ${ro()?"disabled":""}><span>${esc(t.body)}</span></label>${coach()?`<button data-deltask="${t.id}" data-ap="${a.id}" aria-label="Verwijder ${esc(t.body)}">×</button>`:""}</div>`).join("")}${coach()?`<form data-add="${a.id}"><input name="b" required maxlength="200" aria-label="Nieuwe taak" placeholder="Nieuwe taak" autocomplete="off"><button class="btn">Voeg toe</button></form>`:""}</div>`:""}
     ${coach()?`<button class="link" data-edit="${a.id}">Wijzig</button>`:""}</li>`};
-  const line=a=>`<div class="li"><span class="when">${day(a.at)}, ${tm(a.at)}${!a.done&&a.at<now()?` <span class="quiet">verlopen</span>`:""}</span><label class="check what"><input type="checkbox" data-dl="${a.id}" ${a.done?"checked":""}><span>${esc(a.title||"Deadline")}</span></label>${coach()?`<button class="link" data-edit="${a.id}">Wijzig</button>`:""}</div>`;
+  const line=a=>`<div class="li"><span class="when">${day(a.at)}, ${tm(a.at)}${!a.done&&a.at<now()?` <span class="quiet">verlopen</span>`:""}</span><label class="check what"><input type="checkbox" data-dl="${a.id}" ${a.done?"checked":""} ${ro()?"disabled":""}><span>${esc(a.title||"Deadline")}</span></label>${coach()?`<button class="link" data-edit="${a.id}">Wijzig</button>`:""}</div>`;
   const todo=dl.filter(a=>!a.done),done=dl.filter(a=>a.done).reverse();
   $("main").innerHTML=`${detailHead()}<div class="intro"><div><h1>${coach()?esc(s.name):"Jouw agenda"}</h1></div><div class="nextup">${soon[0]?`Eerstvolgende call<b>${day(soon[0].at)}, ${tm(soon[0].at)}</b>`:"Geen call gepland"}</div></div>${detailTabs()}
    <div class="meter"><div role="progressbar" aria-label="Voortgang calls" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><div class="mrow"><b>${p}% van je calls gedaan</b><b>Calls over: ${total-past.length}</b></div><div class="mrow soft"><span>${hrs(sum(past))} gehad, ${hrs(sum(soon))} gepland</span></div></div>
@@ -665,10 +678,10 @@ function buyPack(s){
 }
 /* Agenda van alle studenten samen, voor de coach. */
 function drawAll(){
-  const l=students.flatMap(s=>s.appts.map(a=>({a,s}))).sort((x,y)=>x.a.at-y.a.at),next=l.filter(x=>!over(x.a)),old=l.filter(x=>over(x.a)).reverse().slice(0,60);
+  const l=running().flatMap(s=>s.appts.map(a=>({a,s}))).sort((x,y)=>x.a.at-y.a.at),next=l.filter(x=>!over(x.a)),old=l.filter(x=>over(x.a)).reverse().slice(0,60);
   const wk=next.filter(x=>x.a.kind=="call"&&x.a.at<now()+7*DAY);
   const line=({a,s})=>`<div class="li"><span class="when"><b>${day(a.at)}</b>, ${tm(a.at)}${a.kind=="deadline"&&!a.done&&a.at<now()?` <span class="quiet">verlopen</span>`:""}</span><span class="what"><button class="link" data-who="${esc(s.id)}">${esc(s.name)}</button><br>${a.kind=="call"?`Call, ${a.min} min`:"Deadline"}${a.title?`: ${esc(a.title)}`:""}</span><button class="link" data-edit="${a.id}">Wijzig</button></div>`;
-  $("main").innerHTML=`<div class="intro"><div><h1>Agenda</h1><p>Komende 7 dagen: ${wk.length} ${wk.length==1?"call":"calls"}, ${hrs(wk.reduce((n,x)=>n+x.a.min,0))}.</p></div>${students.length?`<button class="btn" data-plan>Afspraak inplannen</button>`:""}</div>
+  $("main").innerHTML=`<div class="intro"><div><h1>Agenda</h1><p>Komende 7 dagen: ${wk.length} ${wk.length==1?"call":"calls"}, ${hrs(wk.reduce((n,x)=>n+x.a.min,0))}.</p></div>${running().length?`<button class="btn" data-plan>Afspraak inplannen</button>`:""}</div>
    <h2 class="sec">Komende afspraken</h2><div class="list">${next.map(line).join("")||`<p class="empty">${students.length?"Nog niets gepland.":"Nodig eerst een student uit, daarna kun je afspraken inplannen."}</p>`}</div>
    ${old.length?`<details class="more"><summary>Eerdere afspraken (${old.length})</summary><div class="list">${old.map(line).join("")}</div></details>`:""}`;
   const pb=$("[data-plan]");if(pb)pb.onclick=()=>plan();
@@ -683,14 +696,24 @@ function plan(sid,a){
   const t=new Date(a?a.at:now()+DAY);if(!a)t.setHours(19,0,0,0);
   const two=n=>String(n).padStart(2,"0");
   const d=modal(`<form><h2>${a?"Afspraak wijzigen":"Afspraak inplannen"}</h2>
-   ${sid?`<p>Voor ${esc(students.find(s=>s.id==sid).name)}</p>`:`<label class="field">Student<select name="s" required><option value="">Kies een student</option>${[...students].sort((x,y)=>x.name.localeCompare(y.name,"nl")).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>`}
+   ${sid?`<p>Voor ${esc(students.find(s=>s.id==sid).name)}</p>`:`<label class="field">Student<select name="s" required><option value="">Kies een student</option>${running().sort((x,y)=>x.name.localeCompare(y.name,"nl")).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>`}
    <fieldset class="seg" aria-label="Soort afspraak"><label><input type="radio" name="k" value="call" ${a?.kind!="deadline"?"checked":""}>Call</label><label><input type="radio" name="k" value="deadline" ${a?.kind=="deadline"?"checked":""}>Deadline</label></fieldset>
    <label class="field">Onderwerp<input name="t" maxlength="120" value="${esc(a?.title)}" autocomplete="off"></label>
    <div class="two"><label class="field">Datum<input name="d" type="date" required value="${t.getFullYear()}-${two(t.getMonth()+1)}-${two(t.getDate())}"></label><label class="field">Tijd<input name="h" type="time" required value="${two(t.getHours())}:${two(t.getMinutes())}"></label></div>
    <label class="field" data-dur>Duur in minuten<input name="m" type="number" min="5" max="600" required value="${a?.min||60}"></label>
+   ${a?"":`<div class="two" data-call><label class="field">Herhalen<select name="r"><option value="0">Niet</option><option value="1">Elke week</option><option value="2">Om de week</option></select></label><label class="field" data-n hidden>Aantal calls<input name="n" type="number" min="2" max="52" required value="8"></label></div><p class="soft hint" data-until hidden></p>`}
    <p class="err quiet" role="alert"></p><button class="btn">${a?"Wijziging opslaan":"Inplannen"}</button><div class="inv" style="border:0">${a?`<button type="button" class="link quiet" data-del>Verwijder</button>`:"<span></span>"}<button type="button" class="link" data-c>Sluiten</button></div></form>`);
-  const f=$("form",d),kind=()=>{const c=f.k.value=="call";$("[data-dur]",d).hidden=!c;f.m.disabled=!c;f.t.required=!c};kind();$$("[name=k]",d).forEach(x=>x.onchange=kind);
-  f.onsubmit=e=>{e.preventDefault();const call=f.k.value=="call",row={...(a||{tasks:[],done:false}),kind:f.k.value,title:f.t.value.trim(),at:+new Date(`${f.d.value}T${f.h.value}`),min:call?+f.m.value:0},to=sid||f.s.value;commit(d,()=>api.saveAppt(to,row),a?"Wijziging opgeslagen.":"Afspraak ingepland.")};
+  const f=$("form",d),call=()=>f.k.value=="call",rep=()=>!a&&call()?+f.r.value:0;
+  /* Zelfde dag en tijd in elke volgende week, ook als de klok verspringt. */
+  const dates=()=>{const [y,m,x]=f.d.value.split("-").map(Number),[h,i]=f.h.value.split(":").map(Number);return Array.from({length:rep()?Math.max(2,Math.min(52,+f.n.value||2)):1},(_,k)=>+new Date(y,m-1,x+k*7*rep(),h,i))};
+  const left=()=>{const s=students.find(x=>x.id==(sid||f.s.value));return s?Math.max(0,bought(s)-callsOf(s).length):0};
+  const upd=()=>{const c=call();$("[data-dur]",d).hidden=!c;$$("[data-call]",d).forEach(x=>x.hidden=!c);f.m.disabled=!c;f.t.required=!c;
+    if(a)return;const on=!!rep();$("[data-n]",d).hidden=!on;f.n.disabled=!on;const u=$("[data-until]",d);u.hidden=!on||!f.d.value||!f.h.value;
+    if(!u.hidden){const l=dates(),n=left();u.textContent=`Laatste call op ${day(l.at(-1))}.${l.length>n?` Let op: in de pakketten van deze student zitten nog ${nCalls(n)} die niet zijn ingepland.`:""}`}};
+  const fill=()=>{if(!a&&left()>1)f.n.value=Math.min(52,left())};fill();upd();f.oninput=upd;if(!sid)f.s.onchange=()=>{fill();upd()};
+  f.onsubmit=e=>{e.preventDefault();const c=call(),to=sid||f.s.value,l=dates();
+    const row={...(a||{tasks:[],done:false}),kind:f.k.value,title:f.t.value.trim(),min:c?+f.m.value:0};
+    commit(d,()=>a?api.saveAppt(to,{...row,at:l[0]}):api.addAppts(to,l.map(at=>({...row,tasks:[],at}))),a?"Wijziging opgeslagen.":l.length>1?`${l.length} calls ingepland.`:"Afspraak ingepland.")};
   if(a)twice($("[data-del]",d),()=>commit(d,()=>api.delAppt(a.id),"Afspraak verwijderd."));
 }
 
@@ -698,15 +721,15 @@ function plan(sid,a){
 function payBlocks(s){
   const c=coach(),d=startOf(s),l=[...s.pays].sort((a,b)=>a.n-b.n);
   return `<ol class="pays">${l.map((p,i)=>`<li class="pay ${p.co?"paid":p.st?"wait":""}"><b>${weeks(p.n)}</b>${d?`<span class="dt">${span(d,p.n)}</span>`:""}<span class="st">${p.co?"Betaald":p.st?(c?"Controleer de betaling":"Wacht op je coach"):"Niet betaald"}</span>
-    <label class="${c||p.co?"off":""}"><input type="checkbox" data-pay="${esc(p.id)}" data-st="${esc(s.id)}" data-by="s" ${p.st?"checked":""} ${c||p.co?"disabled":""}>${c?"Student heeft betaald":"Ik heb betaald"}</label>
+    <label class="${c||p.co?"off":""}"><input type="checkbox" data-pay="${esc(p.id)}" data-st="${esc(s.id)}" data-by="s" ${p.st?"checked":""} ${c||p.co||ro()?"disabled":""}>${c?"Student heeft betaald":"Ik heb betaald"}</label>
     <label class="${c?"":"off"}"><input type="checkbox" data-pay="${esc(p.id)}" data-st="${esc(s.id)}" data-by="c" ${p.co?"checked":""} ${c?"":"disabled"}>${c?"Betaling is binnen":"Coach bevestigt"}</label>
     ${c&&i==l.length-1&&!p.co&&!p.st?`<button class="link" data-delpay="${esc(p.id)}" data-st="${esc(s.id)}">Verwijder</button>`:""}</li>`).join("")}</ol>`;
 }
 function paySection(){
   if(!coach())return `<h2 class="sec">Betalingen</h2>${S().pays.length&&startOf(S())&&weekNow(startOf(S()))>0?`<p class="wk">Je zit nu in week ${weekNow(startOf(S()))}.</p>`:""}${S().pays.length?payBlocks(S()):`<p class="list empty">Er staan nog geen betalingen klaar.</p>`}`;
   const w=s=>s.pays.some(p=>p.st&&!p.co)?0:s.pays.some(p=>!p.co)?1:2;
-  const l=students.filter(s=>!payWho||s.id==payWho).sort((a,b)=>w(a)-w(b)||a.name.localeCompare(b.name,"nl"));
-  return `<div class="sechead" style="margin-top:38px"><h2 class="sec">Betalingen</h2>${students.length>1?`<select aria-label="Filter op student" data-paywho><option value="">Alle studenten</option>${[...students].sort((a,b)=>a.name.localeCompare(b.name,"nl")).map(s=>`<option value="${esc(s.id)}" ${s.id==payWho?"selected":""}>${esc(s.name)}</option>`).join("")}</select>`:""}</div>
+  const l=running().filter(s=>!payWho||s.id==payWho).sort((a,b)=>w(a)-w(b)||a.name.localeCompare(b.name,"nl"));
+  return `<div class="sechead" style="margin-top:38px"><h2 class="sec">Betalingen</h2>${running().length>1?`<select aria-label="Filter op student" data-paywho><option value="">Alle studenten</option>${running().sort((a,b)=>a.name.localeCompare(b.name,"nl")).map(s=>`<option value="${esc(s.id)}" ${s.id==payWho?"selected":""}>${esc(s.name)}</option>`).join("")}</select>`:""}</div>
    ${l.map(s=>`<section class="payer"><div class="sechead"><h3>${esc(s.name)}</h3><button class="link" data-addpay="${esc(s.id)}" ${startOf(s)?"":"hidden"}>Nieuwe 4 weken toevoegen</button></div>${startOf(s)?`<label class="pstart">Week 1 begint op <input type="date" required value="${startOf(s)}" data-start="${esc(s.id)}"><span class="soft">${weekNow(startOf(s))>0?`Nu in week ${weekNow(startOf(s))}`:"Nog niet begonnen"}</span></label>`:""}${s.pays.length?payBlocks(s):`<p class="soft">${startOf(s)?"Nog geen blokken.":"Koppel eerst een pakket bij de agenda van deze student. Dan begint week 1 te lopen."}</p>`}</section>`).join("")||`<p class="list empty">Nog geen studenten.</p>`}`;
 }
 function wirePays(){
@@ -786,25 +809,27 @@ addEventListener("pagehide",flushNote);document.addEventListener("visibilitychan
 /* ───────── COACH ───────── */
 function overview(){
   $("main").innerHTML=`<div class="intro"><div><h1>Studenten</h1><p id="sum"></p></div><button class="btn" data-inv>Student uitnodigen</button></div><div class="dist" role="group" aria-label="Filter op niveau"></div>
-   <div class="tools"><input type="search" aria-label="Zoek student" placeholder="Zoek op naam" value="${esc(query)}"><select aria-label="Sorteren"><option value="msg">Wacht op jou eerst</option><option value="quiet">Langst niet actief eerst</option><option value="far">Verste voortgang eerst</option><option value="name">Naam</option></select></div><div class="rows"></div>`;
+   <div class="tools"><input type="search" aria-label="Zoek student" placeholder="Zoek op naam" value="${esc(query)}"><select aria-label="Sorteren"><option value="msg">Wacht op jou eerst</option><option value="quiet">Langst niet actief eerst</option><option value="far">Verste voortgang eerst</option><option value="name">Naam</option></select></div><div class="rows"></div><div class="gone"></div>`;
   $("[data-inv]").onclick=invite;
   $(".tools input").oninput=e=>{query=e.target.value;drawRows()};
   const s=$(".tools select");s.value=sort;s.onchange=()=>{sort=s.value;drawRows()};
   drawDist();drawRows();
 }
 function drawDist(){
-  const c=STAGES.map((_,i)=>students.filter(s=>level(s)==i).length),mx=Math.max(1,...c);
+  const all=running(),c=STAGES.map((_,i)=>all.filter(s=>level(s)==i).length),mx=Math.max(1,...c);
   $(".dist").innerHTML=STAGES.map((g,i)=>`<button data-f="${i}" aria-pressed="${filter===i}"><strong>${c[i]}</strong><i style="width:${c[i]/mx*100}%;${c[i]?"":"background:var(--line)"}"></i>${g.name}</button>`).join("");
   $$("[data-f]").forEach(b=>b.onclick=()=>{filter=filter===+b.dataset.f?null:+b.dataset.f;drawDist();drawRows();});
-  const w=students.filter(s=>unread(s,true)).length,q=students.filter(s=>now()-active(s)>7*DAY).length;
-  $("#sum").textContent=students.length?`${students.length} ${students.length==1?"student":"studenten"}. ${students.filter(waiting).length} klaar om goed te keuren, ${w} met een nieuw bericht, ${q} langer dan een week niet actief.`:"";
+  const w=all.filter(s=>unread(s,true)).length,q=all.filter(s=>now()-active(s)>7*DAY).length;
+  $("#sum").textContent=all.length?`${all.length} ${all.length==1?"student":"studenten"}. ${all.filter(waiting).length} klaar om goed te keuren, ${w} met een nieuw bericht, ${q} langer dan een week niet actief.`:"";
 }
 function drawRows(){
-  const l=students.filter(s=>(filter===null||level(s)==filter)&&s.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const l=running().filter(s=>(filter===null||level(s)==filter)&&s.name.toLowerCase().includes(query.trim().toLowerCase()));
   const nm=(a,b)=>a.name.localeCompare(b.name,"nl");
   l.sort({msg:(a,b)=>waiting(b)-waiting(a)||unread(b,true)-unread(a,true)||active(b)-active(a),quiet:(a,b)=>active(a)-active(b),far:(a,b)=>pct(b)-pct(a)||nm(a,b),name:nm}[sort]);
   $(".rows").innerHTML=l.length?`<div class="rhead" aria-hidden="true"><span>Student</span><span>Niveau</span><span>Voortgang</span><span>Laatst actief</span><span>Berichten</span></div>`+l.map(s=>{const a=active(s),n=unread(s,true);return `<button class="row" data-s="${esc(s.id)}"><b>${esc(s.name)}${s.buys.length?`<small>${esc(s.buys.map(b=>b.name).join(", "))}</small>`:""}</b><span class="stg">${STAGES[level(s)].name}${waiting(s)?`<br><span class="count" style="margin:0">Goedkeuren</span>`:""}</span><span class="bar"><span><i style="width:${pct(s)}%"></i></span>${pct(s)}%</span><span class="act${now()-a>7*DAY?" quiet":""}">${ago(a)}</span><span class="unr">${n?`<span class="count" style="margin:0">${n} nieuw</span>`:""}</span></button>`}).join("")
-   :`<p class="empty">${students.length?"Geen studenten gevonden. Pas je zoekopdracht of het niveau aan.":"Nog geen studenten. Nodig je eerste student uit, dan verschijnt die hier na het aanmaken van een account."}</p>`;
+   :`<p class="empty">${running().length?"Geen studenten gevonden. Pas je zoekopdracht of het niveau aan.":"Nog geen studenten. Nodig je eerste student uit, dan verschijnt die hier na het aanmaken van een account."}</p>`;
+  const g=students.filter(s=>!s.on).sort(nm),was=$(".gone details")?.open;
+  $(".gone").innerHTML=g.length?`<details class="more" ${was?"open":""}><summary>Inactieve studenten (${g.length})</summary><div class="list">${g.map(s=>`<div class="buy"><span><b>${esc(s.name)}</b><small>${STAGES[level(s)].name}, ${pct(s)}%${unread(s,true)?", nieuw bericht":""}</small></span><button class="link" data-s="${esc(s.id)}">Bekijk</button></div>`).join("")}</div></details>`:"";
   $$("[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;sel=level(S());tab="road";render()});
 }
 async function invite(){
